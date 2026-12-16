@@ -1,0 +1,2297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>求导 / 不定积分 公式竞赛 · 高数练习</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='45' font-size='30' text-anchor='middle' fill='%23ffb454' font-family='Georgia,serif'%3E%E2%88%ABd%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b1220; --bg2:#0e1729; --surface:#121c31; --surface2:#18233b;
+  --line:rgba(255,255,255,.07); --line-strong:rgba(255,255,255,.14);
+  --text:#e8eef9; --muted:#93a3bd; --faint:#64748b;
+  --accent:#ffb454; --accent-soft:rgba(255,180,84,.14);
+  --teal:#4fd1c5; --teal-soft:rgba(79,209,197,.14);
+  --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+  --ok:#52d985;
+  --deriv:#a78bfa; --deriv-soft:rgba(167,139,250,.14);
+  --integ:#4fd1c5; --integ-soft:rgba(79,209,197,.14);
+  --radius:16px;
+  --font-mono:"ui-monospace","SFMono-Regular","Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --font-math:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.6;
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgba(79,209,197,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(255,180,84,.08), transparent 60%);
+}
+.grid-bg{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size:34px 34px;
+  mask-image:radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 100%);
+  -webkit-mask-image:radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 100%);
+}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--teal);text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* ===== 数学排版 ===== */
+.mexpr{font-family:var(--font-math);font-size:1.06em;line-height:1.55;display:inline-block;vertical-align:middle;white-space:nowrap}
+.mexpr .int{font-size:1.15em;padding-right:.06em}
+.mexpr sup{font-size:.68em;vertical-align:super;line-height:0}
+.mexpr sub{font-size:.68em;vertical-align:sub;line-height:0}
+.mexpr sup sup{font-size:.82em}
+.mfrac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .14em;line-height:1.12;font-size:.94em}
+.mfrac>.mnum{border-bottom:1.4px solid currentColor;padding:0 .24em}
+.mfrac>.mden{padding:0 .24em}
+.mfrac .mfrac{font-size:.9em}
+.msqrt{display:inline-flex;align-items:stretch;margin:0 .04em}
+.msqrt>.mrad{font-size:1.12em;line-height:1;align-self:center;padding-right:.02em}
+.msqrt>.mbody{border-top:1.4px solid currentColor;padding:0 .18em;margin-left:-.06em;display:inline-flex;align-items:center}
+.mspace{display:inline-block;width:.22em}
+.mop{font-family:var(--font-mono);font-style:normal}
+
+header{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;
+  padding:18px 0;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+.brand .mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--deriv-soft),var(--integ-soft));color:var(--accent);
+  font-family:var(--font-mono);font-size:14px;font-weight:800}
+.brand small{display:block;font-weight:500;color:var(--faint);font-size:11px;letter-spacing:.06em}
+nav{display:flex;gap:6px;align-items:center}
+.nav-link{background:none;border:none;color:var(--muted);font-size:14px;padding:8px 12px;border-radius:10px;cursor:pointer;font-family:inherit}
+.nav-link:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.nav-link.active{color:var(--text);background:var(--surface2)}
+.nav-link#btnSound{font-size:16px;padding:6px 10px}
+.btn{padding:12px 22px;border-radius:12px;border:none;cursor:pointer;font-size:15px;font-weight:600;font-family:inherit;transition:transform .12s ease, box-shadow .2s ease, background .2s;}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:linear-gradient(135deg,#ffc46b,#ff9f43);color:#241a05;box-shadow:0 8px 24px rgba(255,159,67,.28)}
+.btn-primary:hover{box-shadow:0 10px 30px rgba(255,159,67,.4)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line-strong)}
+.btn-ghost:hover{background:rgba(255,255,255,.05)}
+.btn-teal{background:var(--teal-soft);color:var(--teal);border:1px solid rgba(79,209,197,.3)}
+.btn-teal:hover{background:rgba(79,209,197,.22)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:10px}
+
+/* ===== Hero ===== */
+.hero{padding:52px 0 40px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.08em;color:var(--teal);border:1px solid rgba(79,209,197,.3);background:var(--teal-soft);padding:6px 14px;border-radius:999px;margin-bottom:20px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.15;font-weight:800;letter-spacing:-.5px}
+.hero h1 .grad{background:linear-gradient(120deg,var(--accent),#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 .grad2{background:linear-gradient(120deg,var(--deriv),#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 .grad3{background:linear-gradient(120deg,var(--integ),#a7f3d0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{max-width:640px;margin:16px auto 26px;color:var(--muted);font-size:17px}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cta-row .btn{padding:14px 28px;font-size:16px}
+
+.viz-wrap{position:relative;margin:34px auto 0;max-width:760px}
+.viz-card{position:relative;background:linear-gradient(180deg,var(--surface),#0f1830);border:1px solid var(--line-strong);border-radius:var(--radius);padding:18px 18px 10px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.viz-label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 12px;flex-wrap:wrap}
+.viz-fn{font-family:var(--font-mono);font-size:16px;color:var(--accent)}
+.viz-slope{font-family:var(--font-mono);font-size:14px;color:var(--muted)}
+.viz-slope b{color:var(--text)}
+canvas{width:100%;height:330px;display:block;border-radius:10px;background:rgba(0,0,0,.22)}
+.viz-cap{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;padding:12px 4px 4px;font-size:13px;color:var(--faint)}
+.viz-cap span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.legend-f{background:var(--accent)}
+.legend-t{background:var(--teal)}
+
+.view{display:none;animation:fade .35s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.section-title{font-size:26px;font-weight:800;margin:8px 0 4px;letter-spacing:-.3px}
+.section-sub{color:var(--muted);margin-bottom:26px;font-size:15px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+
+/* ===== 模式卡片（首页）===== */
+.modes{display:grid;gap:16px}
+@media(min-width:820px){.modes{grid-template-columns:repeat(3,1fr)}}
+.mode{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+  transition:border-color .2s, transform .2s, box-shadow .2s;position:relative;overflow:hidden}
+.mode[data-topic]{cursor:pointer}
+.mode:hover{border-color:var(--line-strong);transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.mode::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.mode-deriv::after{background:var(--deriv)}
+.mode-integ::after{background:var(--integ)}
+.mode-mixed::after{background:var(--accent)}
+.mode .icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+  font-size:15px;font-family:var(--font-mono);font-weight:800;margin-bottom:14px;letter-spacing:-.02em}
+.mode-deriv .icon{background:var(--deriv-soft);color:var(--deriv)}
+.mode-integ .icon{background:var(--integ-soft);color:var(--integ);font-size:22px}
+.mode-mixed .icon{background:var(--accent-soft);color:var(--accent)}
+.mode h3{font-size:17px;margin-bottom:6px}
+.mode p{color:var(--muted);font-size:14px;min-height:46px}
+.mode .tag{display:inline-block;margin-top:12px;font-size:12px;padding:2px 10px;border-radius:999px;font-weight:600}
+.mode-deriv .tag{background:var(--deriv-soft);color:var(--deriv)}
+.mode-integ .tag{background:var(--integ-soft);color:var(--integ)}
+.mode-mixed .tag{background:var(--accent-soft);color:var(--accent)}
+
+.field{margin-bottom:20px}
+.field label{display:block;font-size:14px;color:var(--muted);margin-bottom:9px}
+.field label b{color:var(--text)}
+input[type=text]{
+  width:100%;background:var(--bg2);border:1px solid var(--line-strong);color:var(--text);
+  padding:12px 14px;border-radius:12px;font-size:16px;font-family:inherit;outline:none}
+input[type=text]:focus{border-color:var(--accent)}
+.opt-row{display:flex;flex-wrap:wrap;gap:10px}
+.opt{
+  flex:1;min-width:90px;text-align:center;padding:12px 10px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--line-strong);background:var(--bg2);color:var(--muted);font-size:14px;font-weight:600;
+  transition:all .15s;user-select:none}
+.opt:hover{border-color:var(--teal);color:var(--text)}
+.opt.sel{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.opt small{display:block;font-weight:400;color:var(--faint);font-size:12px;margin-top:2px}
+#topicOpts .opt[data-val="deriv"].sel{border-color:var(--deriv);color:var(--deriv);background:var(--deriv-soft)}
+#topicOpts .opt[data-val="integ"].sel{border-color:var(--integ);color:var(--integ);background:var(--integ-soft)}
+#topicOpts .opt[data-val="deriv"]:hover{border-color:var(--deriv)}
+#topicOpts .opt[data-val="integ"]:hover{border-color:var(--integ)}
+
+/* ===== HUD ===== */
+.hud{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.stat-chip{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:8px;transition:box-shadow .3s,border-color .3s}
+.stat-chip b{color:var(--text);font-size:17px;font-family:var(--font-mono)}
+.stat-chip.hot b{color:var(--accent)}
+.stat-chip.combo-active{
+  border-color:rgba(255,180,84,.5);
+  background:linear-gradient(180deg,var(--accent-soft),var(--surface2));
+  box-shadow:0 0 18px rgba(255,180,84,.32);
+  animation:pulseCombo 1.1s ease infinite;
+}
+@keyframes pulseCombo{
+  0%,100%{box-shadow:0 0 14px rgba(255,180,84,.22)}
+  50%{box-shadow:0 0 24px rgba(255,180,84,.5)}
+}
+.chip-topic{font-weight:700}
+.chip-topic.topic-deriv{border-color:rgba(167,139,250,.45);color:var(--deriv);background:var(--deriv-soft)}
+.chip-topic.topic-integ{border-color:rgba(79,209,197,.45);color:var(--integ);background:var(--integ-soft)}
+.chip-topic.topic-mixed{border-color:rgba(255,180,84,.45);color:var(--accent);background:var(--accent-soft)}
+.ring{width:24px;height:24px;transform:rotate(-90deg);flex:none}
+.ring-track{fill:none;stroke:rgba(255,255,255,.12);stroke-width:4}
+.ring-fill{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;
+  stroke-dasharray:100.53;stroke-dashoffset:0;transition:stroke-dashoffset .28s linear, stroke .3s}
+.ring-fill.warn{stroke:var(--danger);animation:ringBlink .5s ease infinite alternate}
+@keyframes ringBlink{from{opacity:1}to{opacity:.45}}
+.progress{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-bottom:22px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffd9a0);border-radius:99px;transition:width .3s}
+.progress.topic-deriv i{background:linear-gradient(90deg,var(--deriv),#c4b5fd)}
+.progress.topic-integ i{background:linear-gradient(90deg,var(--integ),#a7f3d0)}
+
+/* ===== 题卡 ===== */
+.qcard{background:var(--surface);border:1px solid var(--line-strong);border-left:4px solid var(--line-strong);
+  border-radius:var(--radius);padding:30px 26px;text-align:center;margin-bottom:18px;
+  box-shadow:0 16px 44px rgba(0,0,0,.3);position:relative;transition:box-shadow .4s,border-color .4s}
+.qcard.hint-deriv{border-left-color:var(--deriv)}
+.qcard.hint-integ{border-left-color:var(--integ)}
+.qcard.flash-good{animation:flashGood .6s ease}
+.qcard.flash-bad{animation:flashBad .6s ease}
+@keyframes flashGood{
+  0%{box-shadow:0 0 0 rgba(82,217,133,0);border-color:var(--line-strong)}
+  50%{box-shadow:0 0 34px rgba(82,217,133,.5);border-color:var(--ok)}
+  100%{box-shadow:0 16px 44px rgba(0,0,0,.3);border-color:var(--line-strong)}
+}
+@keyframes flashBad{
+  0%{box-shadow:0 0 0 rgba(255,107,107,0);border-color:var(--line-strong)}
+  50%{box-shadow:0 0 34px rgba(255,107,107,.5);border-color:var(--danger)}
+  100%{box-shadow:0 16px 44px rgba(0,0,0,.3);border-color:var(--line-strong)}
+}
+.qcard .qtag{font-size:12px;letter-spacing:.06em;color:var(--faint);margin-bottom:14px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.qcard .qtag .tag-pill{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11.5px;letter-spacing:.02em;font-weight:600}
+.qcard .qtag .tag-deriv{background:var(--deriv-soft);color:var(--deriv)}
+.qcard .qtag .tag-integ{background:var(--integ-soft);color:var(--integ)}
+.qcard .qtag .tag-sub{background:rgba(255,255,255,.06);color:var(--muted)}
+.qcard .qexpr{color:var(--text);overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.qcard .qexpr .mexpr{font-size:clamp(22px,4.2vw,32px);white-space:nowrap}
+.qcard .qhint{font-size:13px;color:var(--faint);margin-top:8px}
+
+/* ===== 选项 ===== */
+.opt-answers{display:grid;gap:12px}
+.ans-opt{
+  width:100%;text-align:left;display:flex;align-items:center;gap:14px;padding:15px 18px;border-radius:13px;cursor:pointer;
+  border:1px solid var(--line-strong);background:var(--bg2);color:var(--text);font-family:inherit;font-size:16px;transition:all .15s;position:relative}
+.ans-opt:hover:not(:disabled){border-color:var(--teal);background:var(--teal-soft)}
+.ans-opt:disabled{cursor:default}
+.ans-opt .idx{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--surface2);color:var(--muted);font-family:var(--font-mono);font-size:13px;font-weight:700}
+.ans-opt .math{font-size:1.05em;overflow-x:auto;overflow-y:hidden;max-width:100%}
+.ans-opt .math .mexpr{font-size:19px;white-space:nowrap}
+.ans-opt .kbd-hint{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-family:var(--font-mono);font-size:11px;color:var(--faint);opacity:0;transition:opacity .15s;border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:var(--surface)}
+.ans-opt:hover:not(:disabled) .kbd-hint{opacity:.75}
+.ans-opt.correct{border-color:var(--ok);background:rgba(82,217,133,.12)}
+.ans-opt.correct .idx{background:var(--ok);color:#06281a}
+.ans-opt.wrong{border-color:var(--danger);background:var(--danger-soft)}
+.ans-opt.wrong .idx{background:var(--danger);color:#2a0a0a}
+.ans-opt.dim{opacity:.4}
+
+.feedback{border-radius:var(--radius);padding:16px 18px;margin-top:16px;display:none}
+.feedback.show{display:block;animation:fade .3s ease}
+.feedback.good{background:rgba(82,217,133,.1);border:1px solid rgba(82,217,133,.3)}
+.feedback.bad{background:var(--danger-soft);border:1px solid rgba(255,107,107,.3)}
+.feedback .fb-title{font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.feedback.good .fb-title{color:var(--ok)}
+.feedback.bad .fb-title{color:var(--danger)}
+.feedback .fb-explain{color:var(--muted);font-size:14.5px;line-height:1.9}
+.feedback .fb-explain .mexpr{font-size:1.05em}
+.next-row{display:flex;justify-content:flex-end;margin-top:14px;gap:8px;align-items:center;flex-wrap:wrap}
+.kbd-help{font-size:12px;color:var(--faint);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.kbd-help kbd{display:inline-block;background:var(--surface2);border:1px solid var(--line-strong);border-radius:5px;padding:1px 6px;font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+
+/* ===== 结果 ===== */
+.result-hero{text-align:center;padding:16px 0 6px}
+.score-big{font-size:clamp(52px,10vw,84px);font-weight:800;font-family:var(--font-mono);color:var(--accent);line-height:1}
+.score-big small{font-size:22px;color:var(--faint);font-weight:600}
+.verdict{font-size:17px;color:var(--muted);margin-top:8px}
+.topic-badge{display:inline-block;margin-top:12px;padding:4px 16px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.04em}
+.topic-badge.topic-deriv{background:var(--deriv-soft);color:var(--deriv);border:1px solid rgba(167,139,250,.4)}
+.topic-badge.topic-integ{background:var(--integ-soft);color:var(--integ);border:1px solid rgba(79,209,197,.4)}
+.topic-badge.topic-mixed{background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,180,84,.4)}
+.best-line{text-align:center;margin-top:14px;font-size:14px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px;display:inline-block}
+.best-line b{color:var(--accent);font-family:var(--font-mono);margin-left:4px}
+.best-line.new-best{border-color:var(--accent);background:linear-gradient(180deg,var(--accent-soft),var(--surface));animation:bestShine 2s ease infinite}
+@keyframes bestShine{
+  0%,100%{box-shadow:0 0 0 rgba(255,180,84,0)}
+  50%{box-shadow:0 0 24px rgba(255,180,84,.35)}
+}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 10px;text-align:center}
+.stat .num{font-size:26px;font-weight:800;font-family:var(--font-mono)}
+.stat .num.good{color:var(--ok)}
+.stat .num.bad{color:var(--danger)}
+.stat .cap{font-size:12px;color:var(--faint);margin-top:2px}
+.result-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+
+/* ===== 错题回顾 ===== */
+.review-wrap{margin-top:30px}
+.review-toggle-row{display:flex;justify-content:center;margin-bottom:14px}
+.review-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+.review-q{font-size:15px;margin-bottom:8px;color:var(--text);display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.review-q .qno{font-family:var(--font-mono);color:var(--faint);font-size:12.5px;flex:none}
+.review-q .mexpr{font-size:16px}
+.review-q .type-tag{font-size:11px;padding:1px 6px;border-radius:5px;font-weight:600}
+.review-q .type-tag.deriv{background:var(--deriv-soft);color:var(--deriv)}
+.review-q .type-tag.integ{background:var(--integ-soft);color:var(--integ)}
+.review-ans{font-size:13.5px;color:var(--muted);margin-bottom:8px;display:flex;gap:16px;flex-wrap:wrap}
+.review-ans .bad{color:var(--danger)}
+.review-ans .bad .mexpr{text-decoration:line-through}
+.review-ans .good{color:var(--ok)}
+.review-explain{font-size:13.5px;color:var(--muted);line-height:1.85;border-top:1px dashed var(--line);padding-top:10px}
+.review-explain .mexpr{color:var(--text)}
+
+/* ===== 排行榜 ===== */
+.rank-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.rank-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.rank-filter{
+  background:transparent;border:1px solid var(--line-strong);color:var(--muted);
+  padding:7px 16px;border-radius:10px;cursor:pointer;font-size:13px;font-family:inherit;font-weight:600;
+  transition:all .15s}
+.rank-filter:hover{color:var(--text);border-color:var(--teal)}
+.rank-filter.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.rank-filter[data-filter="deriv"].sel{background:var(--deriv-soft);border-color:var(--deriv);color:var(--deriv)}
+.rank-filter[data-filter="integ"].sel{background:var(--integ-soft);border-color:var(--integ);color:var(--integ)}
+.rank-empty{text-align:center;color:var(--faint);padding:50px 0}
+.rank-list{display:grid;gap:10px}
+.rank-row{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.rank-row.top{border-color:var(--accent);background:linear-gradient(180deg,var(--accent-soft),var(--surface))}
+.rank-no{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-family:var(--font-mono);font-weight:800;background:var(--surface2);color:var(--muted);font-size:15px}
+.rank-row.top .rank-no{background:var(--accent);color:#241a05}
+.rank-row.top .rank-no.r2{background:#c9d6e6;color:#1c2636}
+.rank-row.top .rank-no.r3{background:#d29a6b;color:#2b1c0d}
+.rank-info{min-width:0}
+.rank-name{font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rank-meta{font-size:12.5px;color:var(--faint);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rank-topic{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:700;letter-spacing:.02em}
+.rank-topic.topic-deriv{background:var(--deriv-soft);color:var(--deriv)}
+.rank-topic.topic-integ{background:var(--integ-soft);color:var(--integ)}
+.rank-topic.topic-mixed{background:var(--accent-soft);color:var(--accent)}
+.rank-score{text-align:right}
+.rank-score .s{font-family:var(--font-mono);font-weight:800;font-size:19px;color:var(--accent)}
+.rank-score .d{font-size:12px;color:var(--faint)}
+.rank-bars{margin-top:14px}
+.rank-bars .rbar{display:grid;grid-template-columns:70px 1fr 52px;align-items:center;gap:10px;margin-bottom:9px;font-size:13px}
+.rank-bars .rbar .nm{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-bars .track{height:16px;background:var(--surface2);border-radius:8px;overflow:hidden}
+.rank-bars .fill{height:100%;background:linear-gradient(90deg,var(--accent),#ffd9a0);border-radius:8px;min-width:2px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+.rank-bars .vl{font-family:var(--font-mono);font-weight:700;color:var(--text);text-align:right}
+
+/* ===== 联机面板 ===== */
+.cloud-panel{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 18px;margin-bottom:18px;
+  transition:border-color .3s, background .3s, box-shadow .3s;
+}
+.cloud-panel.st-ok{border-color:rgba(82,217,133,.35);background:linear-gradient(180deg,rgba(82,217,133,.06),var(--surface))}
+.cloud-panel.st-sync{border-color:rgba(255,180,84,.45);box-shadow:0 0 22px rgba(255,180,84,.12)}
+.cloud-panel.st-err{border-color:rgba(255,107,107,.4);background:linear-gradient(180deg,rgba(255,107,107,.06),var(--surface))}
+.cloud-ico{font-size:22px;line-height:1;flex:none;filter:saturate(1.2)}
+.cloud-info{flex:1;min-width:190px}
+.cloud-title{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cloud-title code{
+  font-family:var(--font-mono);background:var(--surface2);border:1px solid var(--line);
+  padding:1px 9px;border-radius:6px;font-size:13px;color:var(--accent);letter-spacing:1px;
+  user-select:all;
+}
+.cloud-desc{font-size:12.5px;color:var(--faint);margin-top:3px;line-height:1.6}
+.cloud-panel.st-err .cloud-desc{color:var(--danger)}
+.cloud-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===== 弹窗 / Toast ===== */
+.modal-mask{position:fixed;inset:0;background:rgba(3,7,15,.72);backdrop-filter:blur(4px);
+  z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .2s}
+.modal{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);
+  padding:24px;max-width:420px;width:100%;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.modal h3{font-size:18px;margin-bottom:8px}
+.modal p{font-size:13.5px;color:var(--muted);margin-bottom:16px;line-height:1.75}
+.modal input{width:100%;background:var(--bg2);border:1px solid var(--line-strong);color:var(--text);
+  padding:12px 14px;border-radius:12px;font-size:15px;font-family:var(--font-mono);outline:none;letter-spacing:1px}
+.modal input:focus{border-color:var(--accent)}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);
+  background:var(--surface2);border:1px solid var(--line-strong);color:var(--text);
+  padding:12px 20px;border-radius:12px;font-size:14px;z-index:300;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);animation:toastIn .25s ease;max-width:88vw;text-align:center}
+.toast.out{opacity:0;transition:opacity .3s}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ===== 公式表 ===== */
+.fgroup{margin-bottom:26px}
+.fgroup h3{font-size:16px;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+.fgroup h3::before{content:"";width:4px;height:16px;border-radius:2px}
+.fgroup.deriv h3{color:var(--deriv)}
+.fgroup.deriv h3::before{background:var(--deriv)}
+.fgroup.integ h3{color:var(--integ)}
+.fgroup.integ h3::before{background:var(--integ)}
+.fgroup.rules h3{color:var(--accent)}
+.fgroup.rules h3::before{background:var(--accent)}
+.fgrid{display:grid;gap:10px}
+@media(min-width:720px){.fgrid{grid-template-columns:1fr 1fr}}
+.fcell{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;font-size:15px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fcell .lhs{color:var(--muted);min-width:0}
+.fcell .arr{color:var(--faint)}
+.fcell .rhs{color:var(--text)}
+.fcell .mexpr{font-size:17px}
+
+.float-score{position:fixed;pointer-events:none;font-weight:800;font-size:26px;z-index:100;
+  transform:translate(-50%,-50%);
+  animation:floatUp .95s cubic-bezier(.22,1,.36,1) forwards;
+  text-shadow:0 2px 12px rgba(0,0,0,.6);
+}
+@keyframes floatUp{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}
+  20%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}
+  100%{opacity:0;transform:translate(-50%,-180%) scale(1)}
+}
+
+footer{margin-top:50px;text-align:center;color:var(--faint);font-size:12.5px;line-height:1.8}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+@media(max-width:520px){
+  .ans-opt .kbd-hint{display:none}
+  .hud{gap:8px}
+  .stat-chip{padding:6px 10px;font-size:13px}
+  .qcard{padding:22px 16px}
+  .cloud-panel{padding:12px 14px}
+  .cloud-btns .btn{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="mark">∫d</span>
+      <span>求导 / 不定积分竞赛<small>HIGHER MATHEMATICS · 分板块训练</small></span>
+    </div>
+    <nav>
+      <button class="nav-link" id="btnSound" title="音效开关">🔊</button>
+      <button class="nav-link" data-nav="ranking">排行榜</button>
+      <button class="nav-link" data-nav="formula">公式表</button>
+    </nav>
+  </header>
+
+  <!-- ===== 首页 ===== -->
+  <section id="home" class="view active">
+    <div class="hero">
+      <span class="eyebrow">高等数学 · 求导 + 不定积分分板块训练</span>
+      <h1><span class="grad2">求导</span> / <span class="grad3">积分</span>，选一个板块开始</h1>
+      <p class="lead">三大板块任意选择：只练求导、只练积分，或混合竞赛。每个板块独立计分、独立排行、独立历史最佳。</p>
+      <div class="cta-row">
+        <button class="btn btn-primary" data-nav="setup">开始比赛</button>
+        <button class="btn btn-ghost" data-nav="formula">查看公式表</button>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-card">
+        <div class="viz-label">
+          <span class="viz-fn">f(x) = sin x</span>
+          <span class="viz-slope">在 <b id="vx">x = 0.0</b> 处，累积面积 <b id="vslope">F(x) = 0.00</b></span>
+        </div>
+        <canvas id="viz" aria-label="函数曲线与累积面积（原函数）动画"></canvas>
+        <div class="viz-cap">
+          <span><i class="dot legend-f"></i>y = f(x)</span>
+          <span><i class="dot legend-t"></i>y = F(x) = ∫₀ˣ f(t)dt</span>
+          <span>阴影面积 = F(x)，f 是 F 的导数</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modes" style="margin-top:40px">
+      <div class="mode mode-deriv" data-topic="deriv">
+        <div class="icon">d/dx</div>
+        <h3>求导专区</h3>
+        <p>幂、指、对、三角、反三角的基本求导公式，加上链式、积、商法则。</p>
+        <span class="tag">只考求导 · 无 +C</span>
+      </div>
+      <div class="mode mode-integ" data-topic="integ">
+        <div class="icon">∫</div>
+        <h3>积分专区</h3>
+        <p>基本积分公式、凑微分换元、分部积分、降次、循环分部、常见有理式。</p>
+        <span class="tag">只考积分 · 带 +C</span>
+      </div>
+      <div class="mode mode-mixed" data-topic="mixed">
+        <div class="icon">∫d</div>
+        <h3>混合竞赛</h3>
+        <p>求导与积分随机混合，限时冲刺。课堂比赛正式模式，最考验综合功力。</p>
+        <span class="tag">综合比拼</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 设置 ===== -->
+  <section id="setup" class="view">
+    <h2 class="section-title">比赛设置</h2>
+    <p class="section-sub">选择比赛主题与难度，填写姓名即可开始。</p>
+    <div class="card">
+      <div class="field">
+        <label>比赛主题 <b>*</b></label>
+        <div class="opt-row" id="topicOpts">
+          <div class="opt" data-val="deriv">求导<small>只考导数</small></div>
+          <div class="opt" data-val="integ">积分<small>只考不定积分</small></div>
+          <div class="opt sel" data-val="mixed">混合<small>导数 + 积分</small></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pname">选手姓名 <b>*</b></label>
+        <input type="text" id="pname" placeholder="请输入姓名，将用于排行榜" maxlength="12">
+      </div>
+      <div class="field">
+        <label>难度等级</label>
+        <div class="opt-row" id="levelOpts">
+          <div class="opt" data-val="basic">基础<small>基本公式</small></div>
+          <div class="opt" data-val="advanced">进阶<small>链式 · 分部</small></div>
+          <div class="opt sel" data-val="mixed">混合<small>综合竞赛</small></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>题量</label>
+        <div class="opt-row" id="countOpts">
+          <div class="opt" data-val="10">10 题<small>快速热身</small></div>
+          <div class="opt sel" data-val="15">15 题<small>标准赛制</small></div>
+          <div class="opt" data-val="20">20 题<small>耐力挑战</small></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>计时模式</label>
+        <div class="opt-row" id="timeOpts">
+          <div class="opt sel" data-val="1">限时竞速<small>每题限时，超时计错</small></div>
+          <div class="opt" data-val="0">不限时<small>从容作答</small></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px">
+        <button class="btn btn-ghost" data-nav="home">返回</button>
+        <button class="btn btn-primary" id="btnStart">开始比赛</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 答题 ===== -->
+  <section id="game" class="view">
+    <div class="hud">
+      <span class="stat-chip chip-topic" id="gTopicChip">主题 <b id="gTopicName">混合</b></span>
+      <span class="stat-chip">题目 <b id="gIdx">1</b>/<span id="gTotal">15</span></span>
+      <span class="stat-chip hot" id="gScoreChip">得分 <b id="gScore">0</b></span>
+      <span class="stat-chip">连对 <b id="gCombo">0</b></span>
+      <span class="stat-chip" id="gTimeWrap">
+        <svg class="ring" viewBox="0 0 40 40" aria-hidden="true">
+          <circle class="ring-track" cx="20" cy="20" r="16"></circle>
+          <circle class="ring-fill" id="gRing" cx="20" cy="20" r="16"></circle>
+        </svg>
+        <span>剩余 <b id="gTime">25</b>s</span>
+      </span>
+      <span class="stat-chip">用时 <b id="gUsed">0</b>s</span>
+    </div>
+    <div class="progress" id="gProgress"><i id="gBar" style="width:6.6%"></i></div>
+
+    <div class="qcard" id="gCard">
+      <div class="qtag" id="gLevelTag">混合 · 第 1 题</div>
+      <div class="qexpr" id="gExpr"></div>
+      <div class="qhint" id="gHint">求不定积分（C 为任意常数）：</div>
+    </div>
+
+    <div class="opt-answers" id="gOptions"></div>
+
+    <div class="feedback" id="gFeedback">
+      <div class="fb-title" id="gFbTitle"></div>
+      <div class="fb-explain" id="gFbExplain"></div>
+      <div class="next-row">
+        <span class="kbd-help"><kbd>Enter</kbd> 或 <kbd>空格</kbd> 下一题</span>
+        <button class="btn btn-primary" id="btnNext" style="display:none">下一题 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 结果 ===== -->
+  <section id="result" class="view">
+    <div class="result-hero">
+      <div class="score-big" id="rScore">0<small> 分</small></div>
+      <div class="verdict" id="rVerdict"></div>
+      <div><span class="topic-badge" id="rTopicBadge">混合</span></div>
+      <div style="margin-top:10px">
+        <span class="best-line" id="rBest" style="display:none"></span>
+      </div>
+      <div style="margin-top:12px;font-size:13px;color:var(--faint)" id="rCloudHint"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num good" id="rCorrect">0</div><div class="cap">答对</div></div>
+      <div class="stat"><div class="num bad" id="rWrong">0</div><div class="cap">答错 / 超时</div></div>
+      <div class="stat"><div class="num" id="rTime">0s</div><div class="cap">总用时</div></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn btn-primary" id="btnReplay">同主题再战</button>
+      <button class="btn btn-ghost" id="btnNextPlayer">下一位选手</button>
+      <button class="btn btn-teal" data-nav="ranking">查看排行榜</button>
+    </div>
+
+    <div class="review-wrap" id="rReviewWrap" style="display:none">
+      <div class="review-toggle-row">
+        <button class="btn btn-ghost" id="btnToggleReview">
+          📖 查看错题回顾（<span id="rWrongCount">0</span> 题）
+        </button>
+      </div>
+      <div id="rReviewList" style="display:none"></div>
+    </div>
+  </section>
+
+  <!-- ===== 排行榜 ===== -->
+  <section id="ranking" class="view">
+    <div class="rank-toolbar">
+      <div>
+        <h2 class="section-title" style="margin-bottom:2px">排行榜</h2>
+        <p class="section-sub" style="margin-bottom:0">按得分排序，同分取用时更短者。可按主题筛选。</p>
+      </div>
+      <button class="btn btn-ghost" id="btnClearRank">清空记录</button>
+    </div>
+
+    <!-- 联机面板 -->
+    <div class="cloud-panel st-off" id="cloudPanel">
+      <div class="cloud-ico" id="cloudIco">💻</div>
+      <div class="cloud-info">
+        <div class="cloud-title" id="cloudTitle">本机模式</div>
+        <div class="cloud-desc" id="cloudDesc">排行榜只保存在这台设备。创建或加入房间后，多台设备共享同一个排行榜。</div>
+      </div>
+      <div class="cloud-btns">
+        <button class="btn btn-teal btn-sm" id="btnCreateRoom">创建联机房间</button>
+        <button class="btn btn-ghost btn-sm" id="btnJoinRoom">加入房间</button>
+        <button class="btn btn-ghost btn-sm" id="btnCopyRoom" style="display:none">复制邀请链接</button>
+        <button class="btn btn-ghost btn-sm" id="btnSyncNow" style="display:none">立即同步</button>
+        <button class="btn btn-ghost btn-sm" id="btnLeaveRoom" style="display:none">退出联机</button>
+      </div>
+    </div>
+
+    <div class="rank-filters" id="rankFilters">
+      <button class="rank-filter sel" data-filter="all">全部</button>
+      <button class="rank-filter" data-filter="deriv">求导</button>
+      <button class="rank-filter" data-filter="integ">积分</button>
+      <button class="rank-filter" data-filter="mixed">混合</button>
+    </div>
+    <div class="rank-empty" id="rankEmpty" style="display:none">还没有比赛记录，快去开始第一场比赛吧。</div>
+    <div class="rank-list" id="rankList"></div>
+    <div class="rank-bars" id="rankBars"></div>
+  </section>
+
+  <!-- ===== 公式表 ===== -->
+  <section id="formula" class="view">
+    <h2 class="section-title">公式速查表</h2>
+    <p class="section-sub">求导与积分核心公式，比赛前先过一遍。</p>
+    <div class="fgroup deriv">
+      <h3>求导 · 基本公式</h3>
+      <div class="fgrid" id="fg-derivBasic"></div>
+    </div>
+    <div class="fgroup rules">
+      <h3>求导 · 运算法则</h3>
+      <div class="fgrid" id="fg-derivRules"></div>
+    </div>
+    <div class="fgroup integ">
+      <h3>积分 · 基本公式</h3>
+      <div class="fgrid" id="fg-integBasic"></div>
+    </div>
+    <div class="fgroup rules">
+      <h3>积分 · 换元与分部</h3>
+      <div class="fgrid" id="fg-integRules"></div>
+    </div>
+  </section>
+
+  <footer>
+    求导 / 不定积分公式竞赛 · 高等数学教学工具<br>
+    题目与解析均为程序实时生成，答案可复算验证
+  </footer>
+</div>
+
+<!-- 加入房间弹窗 -->
+<div class="modal-mask" id="roomModal" style="display:none">
+  <div class="modal">
+    <h3>加入联机房间</h3>
+    <p>输入老师提供的房间号，或直接粘贴邀请链接。加入后，本机成绩将自动同步到共享排行榜。</p>
+    <input type="text" id="roomInput" placeholder="房间号 / 邀请链接" maxlength="120" autocomplete="off">
+    <div class="modal-btns">
+      <button class="btn btn-ghost" id="btnRoomCancel">取消</button>
+      <button class="btn btn-primary" id="btnRoomOk">加入</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================
+   ===== 通用工具 =======================================
+   ===================================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function ri(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function escHTML(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function esc(s){ return escHTML(s); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function toast(msg, ms){
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.classList.add("out"); setTimeout(()=>el.remove(), 320); }, ms || 2600);
+}
+function term(c, exp){
+  if(c === 0) return "0";
+  if(exp === 0) return String(c);
+  let coef;
+  if(c === 1) coef = "";
+  else if(c === -1) coef = "-";
+  else coef = String(c);
+  if(exp === 1) return coef + "x";
+  return coef + "x^{" + exp + "}";
+}
+function over(num, den){ return den === 1 ? num : "\\frac{"+num+"}{"+den+"}"; }
+
+/* =====================================================
+   ===== 轻量 LaTeX → HTML 渲染 =========================
+   ===================================================== */
+const SYMBOLS = {
+  "\\int":"∫", "\\ln":"ln", "\\log":"log", "\\sin":"sin", "\\cos":"cos", "\\tan":"tan",
+  "\\cot":"cot", "\\sec":"sec", "\\csc":"csc", "\\arcsin":"arcsin", "\\arccos":"arccos",
+  "\\arctan":"arctan", "\\pm":"±", "\\neq":"≠", "\\varphi":"φ", "\\phi":"φ",
+  "\\cdot":"·", "\\times":"×", "\\infty":"∞", "\\pi":"π", "\\alpha":"α", "\\beta":"β",
+  "\\theta":"θ", "\\psi":"ψ", "\\gamma":"γ", "\\Delta":"Δ", "\\to":"→"
+};
+function parseTex(tex){
+  let i = 0;
+  function readAtomic(){
+    if(i >= tex.length) return "";
+    let result;
+    const c = tex[i];
+    if(c === "{"){
+      let depth = 1, j = i + 1, start = j;
+      while(j < tex.length && depth > 0){
+        if(tex[j] === "{") depth++;
+        else if(tex[j] === "}") depth--;
+        if(depth === 0) break;
+        j++;
+      }
+      const inner = tex.slice(start, j);
+      i = j + 1;
+      result = parseTex(inner);
+    } else if(c === "\\"){
+      let j = i + 1;
+      if(j < tex.length && /[a-zA-Z]/.test(tex[j])){
+        while(j < tex.length && /[a-zA-Z]/.test(tex[j])) j++;
+        const cmd = tex.slice(i, j);
+        i = j;
+        result = renderCmd(cmd);
+      } else {
+        const ch = tex[j];
+        i = j + 1;
+        if(ch === "," || ch === ";" || ch === "!" || ch === " "){
+          result = '<span class="mspace"></span>';
+        } else {
+          const key = "\\" + ch;
+          result = SYMBOLS[key] !== undefined ? escHTML(SYMBOLS[key]) : escHTML(ch);
+        }
+      }
+    } else {
+      i++;
+      result = escHTML(c);
+    }
+    while(i < tex.length && (tex[i] === "^" || tex[i] === "_")){
+      const op = tex[i];
+      i++;
+      const arg = readAtomic();
+      if(op === "^") result += "<sup>" + arg + "</sup>";
+      else result += "<sub>" + arg + "</sub>";
+    }
+    return result;
+  }
+  function renderCmd(cmd){
+    if(cmd === "\\frac"){
+      const num = readAtomic();
+      const den = readAtomic();
+      return '<span class="mfrac"><span class="mnum">'+num+'</span><span class="mden">'+den+'</span></span>';
+    }
+    if(cmd === "\\sqrt"){
+      let idx = "";
+      if(i < tex.length && tex[i] === "["){
+        let j = i + 1;
+        while(j < tex.length && tex[j] !== "]") j++;
+        idx = tex.slice(i + 1, j);
+        i = j + 1;
+      }
+      const arg = readAtomic();
+      const idxHTML = idx ? '<sup>'+parseTex(idx)+'</sup>' : '';
+      return '<span class="msqrt"><span class="mrad">'+idxHTML+'√</span><span class="mbody">'+arg+'</span></span>';
+    }
+    if(cmd === "\\left" || cmd === "\\right") return "";
+    if(cmd === "\\,") return '<span class="mspace"></span>';
+    const v = SYMBOLS[cmd];
+    if(v !== undefined){
+      const isInt = cmd === "\\int";
+      return '<span class="'+(isInt?'int':'mop')+'">'+escHTML(v)+'</span>';
+    }
+    return escHTML(cmd.replace(/^\\/, ""));
+  }
+  let out = "";
+  while(i < tex.length) out += readAtomic();
+  return out;
+}
+function texToHTML(tex){ return '<span class="mexpr">' + parseTex(String(tex)) + '</span>'; }
+function renderExplain(el, str){
+  const parts = String(str).split(/\$([^$]+)\$/g);
+  el.innerHTML = "";
+  parts.forEach((p, idx)=>{
+    if(!p) return;
+    if(idx % 2 === 1) el.insertAdjacentHTML("beforeend", texToHTML(p));
+    else el.appendChild(document.createTextNode(p));
+  });
+}
+
+/* =====================================================
+   ===== 音效 ===========================================
+   ===================================================== */
+const Sound = {
+  ctx: null, enabled: true,
+  init(){
+    if(!this.ctx){
+      try{
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if(AC) this.ctx = new AC();
+      }catch(e){}
+    }
+    if(this.ctx && this.ctx.state === "suspended"){ this.ctx.resume().catch(()=>{}); }
+  },
+  beep(freq, dur, type, vol, delay){
+    if(!this.enabled || !this.ctx) return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime + (delay || 0);
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(vol || 0.1, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(t0);
+    o.stop(t0 + dur + 0.05);
+  },
+  correct(combo){
+    this.init();
+    const base = 660 + Math.min(combo || 0, 6) * 40;
+    this.beep(base, 0.1, "sine", 0.09);
+    this.beep(base * 1.5, 0.13, "sine", 0.08, 0.07);
+  },
+  wrong(){
+    this.init();
+    this.beep(220, 0.16, "sawtooth", 0.055);
+    this.beep(160, 0.2, "sawtooth", 0.05, 0.1);
+  },
+  timeout(){
+    this.init();
+    this.beep(420, 0.13, "triangle", 0.07);
+    this.beep(320, 0.14, "triangle", 0.07, 0.12);
+    this.beep(220, 0.2, "triangle", 0.07, 0.25);
+  },
+  finish(){
+    this.init();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i)=> this.beep(f, 0.24, "sine", 0.07, i * 0.1));
+  }
+};
+function floatScore(text, x, y, color){
+  const el = document.createElement("div");
+  el.className = "float-score";
+  el.textContent = text;
+  el.style.left = x + "px";
+  el.style.top = y + "px";
+  el.style.color = color;
+  document.body.appendChild(el);
+  setTimeout(()=> el.remove(), 1000);
+}
+
+/* =====================================================
+   ===== 题库：导数 + 积分 ==============================
+   ===================================================== */
+const TEMPLATES = [];
+
+/* ---------- 基础 · 导数 ---------- */
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"幂函数", make(){
+  const n = ri(2,6);
+  return { expr:"f(x) = x^{"+n+"}", ans: term(n, n-1),
+    opts:[term(1, n-1), term(n, n), term(n-1, n-2)],
+    explain:"幂法则：$(x^{n})'=nx^{n-1}$。$n="+n+"$，得 $"+term(n, n-1)+"$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"常数", make(){
+  const k = ri(2,7);
+  return { expr:"f(x) = "+k, ans:"0", opts:["1", k+"x", String(k)],
+    explain:"常数的导数为 0：$("+k+")'=0$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"指数函数", make(){
+  const k = ri(2,4);
+  return { expr:"f(x) = e^{"+k+"x}", ans: k+"e^{"+k+"x}",
+    opts:["e^{"+k+"x}", (k+1)+"e^{"+k+"x}", k+"e^{"+(k-1)+"x}"],
+    explain:"$(e^{kx})'=ke^{kx}$。得 $"+k+"e^{"+k+"x}$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"对数", make(){
+  const k = ri(2,5);
+  return { expr:"f(x) = \\ln("+k+"x)", ans:"\\frac{1}{x}",
+    opts:["\\frac{1}{"+k+"x}", "\\frac{"+k+"}{x}", k+"\\ln("+k+"x)"],
+    explain:"$\\ln("+k+"x)=\\ln "+k+"+\\ln x$，求导得 $\\frac{1}{x}$。或链式：$\\frac{1}{"+k+"x}\\cdot "+k+"=\\frac{1}{x}$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"三角函数", make(){
+  const k = ri(2,4);
+  return { expr:"f(x) = \\sin("+k+"x)", ans: k+"\\cos("+k+"x)",
+    opts:["\\cos("+k+"x)", "-"+k+"\\cos("+k+"x)", k+"\\sin("+k+"x)"],
+    explain:"$(\\sin u)'=\\cos u\\cdot u'$。得 $"+k+"\\cos("+k+"x)$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"三角函数", make(){
+  const k = ri(2,4);
+  return { expr:"f(x) = \\cos("+k+"x)", ans: "-"+k+"\\sin("+k+"x)",
+    opts:[k+"\\sin("+k+"x)", "-\\sin("+k+"x)", "-"+k+"\\cos("+k+"x)"],
+    explain:"$(\\cos u)'=-\\sin u\\cdot u'$。得 $-"+k+"\\sin("+k+"x)$，注意负号。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"幂函数", make(){
+  const a = ri(2,4), n = ri(2,5);
+  return { expr:"f(x) = "+term(a, n), ans: term(a*n, n-1),
+    opts:[term(a, n-1), term(a*n, n), term(a*(n-1), n-2)],
+    explain:"系数照抄：$(ax^{n})'=anx^{n-1}$。得 $"+term(a*n, n-1)+"$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"链式法则", make(){
+  const a = ri(2,3), b = ri(1,4), n = ri(2,4);
+  const inner = a+"x+"+b;
+  return { expr:"f(x) = ("+inner+")^{"+n+"}", ans: (a*n)+"("+inner+")^{"+(n-1)+"}",
+    opts:[n+"("+inner+")^{"+(n-1)+"}", (a*n)+"("+inner+")^{"+n+"}", "("+inner+")^{"+(n-1)+"}"],
+    explain:"链式：外函数 $"+n+"u^{"+(n-1)+"}$，乘内层 $u'="+a+"$，得 $"+((a*n))+"("+inner+")^{"+(n-1)+"}$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"三角函数", make(){
+  const k = ri(2,3);
+  return { expr:"f(x) = \\tan("+k+"x)", ans: k+"\\sec^{2}("+k+"x)",
+    opts:["\\sec^{2}("+k+"x)", k+"\\tan^{2}("+k+"x)", "-"+k+"\\sec^{2}("+k+"x)"],
+    explain:"$(\\tan u)'=\\sec^{2}u\\cdot u'$。得 $"+k+"\\sec^{2}("+k+"x)$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"指数函数", make(){
+  const a = ri(2,5);
+  return { expr:"f(x) = "+a+"^{x}", ans: a+"^{x}\\ln "+a,
+    opts:[a+"^{x}", "x\\cdot "+a+"^{x-1}", "\\frac{"+a+"^{x}}{\\ln "+a+"}"],
+    explain:"$(a^{x})'=a^{x}\\ln a$。得 $"+a+"^{x}\\ln "+a+"$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"幂函数", make(){
+  return { expr:"f(x) = \\sqrt{x}", ans:"\\frac{1}{2\\sqrt{x}}",
+    opts:["\\frac{1}{\\sqrt{x}}", "2\\sqrt{x}", "\\frac{1}{2x}"],
+    explain:"$\\sqrt{x}=x^{1/2}$，求导得 $\\frac{1}{2\\sqrt{x}}$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"幂函数", make(){
+  return { expr:"f(x) = \\frac{1}{x}", ans:"-\\frac{1}{x^{2}}",
+    opts:["\\frac{1}{x^{2}}", "-\\frac{1}{x}", "\\ln|x|"],
+    explain:"$\\frac{1}{x}=x^{-1}$，求导得 $-x^{-2}=-\\frac{1}{x^{2}}$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"反三角", make(){
+  return { expr:"f(x) = \\arcsin x", ans:"\\frac{1}{\\sqrt{1-x^{2}}}",
+    opts:["-\\frac{1}{\\sqrt{1-x^{2}}}", "\\frac{1}{1+x^{2}}", "\\arccos x"],
+    explain:"$(\\arcsin x)'=\\frac{1}{\\sqrt{1-x^{2}}}$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"反三角", make(){
+  return { expr:"f(x) = \\arctan x", ans:"\\frac{1}{1+x^{2}}",
+    opts:["-\\frac{1}{1+x^{2}}", "\\frac{1}{\\sqrt{1-x^{2}}}", "\\arctan x"],
+    explain:"$(\\arctan x)'=\\frac{1}{1+x^{2}}$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"deriv", tag:"对数", make(){
+  return { expr:"f(x) = \\ln x", ans:"\\frac{1}{x}",
+    opts:["x", "\\frac{\\ln x}{x}", "\\frac{1}{x\\ln x}"],
+    explain:"$(\\ln x)'=\\frac{1}{x}$。" };
+}});
+
+/* ---------- 基础 · 积分 ---------- */
+TEMPLATES.push({ level:"basic", type:"integ", tag:"幂函数", make(){
+  const n = ri(2,6);
+  return { expr:"\\int x^{"+n+"}\\,dx", ans:"\\frac{x^{"+(n+1)+"}}{"+(n+1)+"}",
+    opts:["\\frac{x^{"+(n+1)+"}}{"+n+"}", "x^{"+(n+1)+"}", term(n, n-1)],
+    explain:"$\\int x^{n}dx=\\frac{x^{n+1}}{n+1}+C$。得 $\\frac{x^{"+(n+1)+"}}{"+(n+1)+"}+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"常数", make(){
+  const k = ri(2,7);
+  return { expr:"\\int "+k+"\\,dx", ans: k+"x",
+    opts:["x", k+"x^{2}", "\\frac{x^{2}}{2}"],
+    explain:"$\\int "+k+"\\,dx="+k+"x+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"指数函数", make(){
+  const k = ri(2,4);
+  return { expr:"\\int e^{"+k+"x}\\,dx", ans:"\\frac{e^{"+k+"x}}{"+k+"}",
+    opts:["e^{"+k+"x}", k+"e^{"+k+"x}", "\\frac{e^{"+(k+1)+"x}}{"+(k+1)+"}"],
+    explain:"$\\int e^{kx}dx=\\frac{1}{k}e^{kx}+C$。得 $\\frac{e^{"+k+"x}}{"+k+"}+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"对数", make(){
+  return { expr:"\\int \\frac{1}{x}\\,dx", ans:"\\ln|x|",
+    opts:["-\\frac{1}{x^{2}}", "\\frac{1}{x}", "\\ln x^{2}"],
+    explain:"$\\int\\frac{dx}{x}=\\ln|x|+C$，绝对值不能省。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"三角函数", make(){
+  const k = ri(2,4), inner = k+"x", cs = "\\cos("+inner+")", sn = "\\sin("+inner+")";
+  return { expr:"\\int \\sin("+inner+")\\,dx", ans:"-"+over(cs, k),
+    opts:[over(cs, k), "-"+over(sn, k), "-"+k+cs],
+    explain:"$\\int\\sin(kx)dx=-\\frac{1}{k}\\cos(kx)+C$。得 $-"+over(cs,k)+"+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"三角函数", make(){
+  const k = ri(2,4), inner = k+"x", cs = "\\cos("+inner+")", sn = "\\sin("+inner+")";
+  return { expr:"\\int \\cos("+inner+")\\,dx", ans: over(sn, k),
+    opts:["-"+over(sn, k), over(cs, k), k+sn],
+    explain:"$\\int\\cos(kx)dx=\\frac{1}{k}\\sin(kx)+C$。得 "+over(sn,k)+"+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"幂函数", make(){
+  const a = ri(2,4), n = ri(2,5);
+  return { expr:"\\int "+a+"x^{"+n+"}\\,dx", ans:"\\frac{"+a+"x^{"+(n+1)+"}}{"+(n+1)+"}",
+    opts:["\\frac{"+a+"x^{"+(n+1)+"}}{"+n+"}", term(a*n, n-1), "\\frac{x^{"+(n+1)+"}}{"+(n+1)+"}"],
+    explain:"系数照抄：$\\frac{"+a+"x^{"+(n+1)+"}}{"+(n+1)+"}+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"换元", make(){
+  const a = ri(2,3), b = ri(1,4), n = ri(2,3);
+  const inner = a+"x+"+b;
+  return { expr:"\\int ("+inner+")^{"+n+"}\\,dx", ans:"\\frac{("+inner+")^{"+(n+1)+"}}{"+(a*(n+1))+"}",
+    opts:["\\frac{("+inner+")^{"+(n+1)+"}}{"+(n+1)+"}", (a*(n+1))+"("+inner+")^{"+n+"}", "\\frac{("+inner+")^{"+(n+1)+"}}{"+a+"}"],
+    explain:"换元 $u="+inner+"$，$du="+a+"dx$，得 $\\frac{("+inner+")^{"+(n+1)+"}}{"+(a*(n+1))+"}+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"反三角", make(){
+  return { expr:"\\int \\frac{1}{1+x^{2}}\\,dx", ans:"\\arctan x",
+    opts:["\\arcsin x", "\\frac{1}{1+x^{2}}", "\\ln(1+x^{2})"],
+    explain:"$\\int\\frac{dx}{1+x^{2}}=\\arctan x+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"三角函数", make(){
+  return { expr:"\\int \\sec^{2}x\\,dx", ans:"\\tan x",
+    opts:["\\sec x", "-\\tan x", "\\sec x\\tan x"],
+    explain:"$(\\tan x)'=\\sec^{2}x$，故 $\\int\\sec^{2}x\\,dx=\\tan x+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"指数函数", make(){
+  const a = ri(2,5);
+  return { expr:"\\int "+a+"^{x}\\,dx", ans:"\\frac{"+a+"^{x}}{\\ln "+a+"}",
+    opts:["\\frac{"+a+"^{x}}{"+a+"}", a+"^{x}\\ln "+a, a+"^{x}"],
+    explain:"$\\int a^{x}dx=\\frac{a^{x}}{\\ln a}+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"反三角", make(){
+  return { expr:"\\int \\frac{1}{\\sqrt{1-x^{2}}}\\,dx", ans:"\\arcsin x",
+    opts:["\\arccos x", "\\arctan x", "\\frac{1}{\\sqrt{1-x^{2}}}"],
+    explain:"$\\int\\frac{dx}{\\sqrt{1-x^{2}}}=\\arcsin x+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"三角函数", make(){
+  return { expr:"\\int \\sin x\\,dx", ans:"-\\cos x",
+    opts:["\\cos x", "-\\sin x", "\\sec x"],
+    explain:"$\\int\\sin x\\,dx=-\\cos x+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"三角函数", make(){
+  return { expr:"\\int \\cos x\\,dx", ans:"\\sin x",
+    opts:["-\\sin x", "\\cos x", "-\\cos x"],
+    explain:"$\\int\\cos x\\,dx=\\sin x+C$。" };
+}});
+TEMPLATES.push({ level:"basic", type:"integ", tag:"反三角", make(){
+  const a = ri(2,4);
+  return { expr:"\\int \\frac{"+a+"}{1+x^{2}}\\,dx", ans: a+"\\arctan x",
+    opts:["\\arctan x", "\\frac{"+a+"}{2}\\ln(1+x^{2})", a+"\\arcsin x"],
+    explain:"$"+a+"\\int\\frac{dx}{1+x^{2}}="+a+"\\arctan x+C$。" };
+}});
+
+/* ---------- 进阶 · 导数 ---------- */
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"链式法则", make(){
+  return { expr:"f(x) = \\sin(x^{2})", ans:"2x\\cos(x^{2})",
+    opts:["\\cos(x^{2})", "2x\\cos x", "2x^{2}\\cos(x^{2})"],
+    explain:"链式：$u'=2x$，得 $2x\\cos(x^{2})$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"链式法则", make(){
+  return { expr:"f(x) = e^{x^{2}}", ans:"2x\\,e^{x^{2}}",
+    opts:["e^{x^{2}}", "2\\,e^{x^{2}}", "x^{2}\\,e^{x^{2}}"],
+    explain:"$(e^{u})'=e^{u}\\cdot u'$，$u'=2x$，得 $2x\\,e^{x^{2}}$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"积法则", make(){
+  const n = ri(1,3), k = ri(1,3);
+  const e = "e^{"+k+"x}";
+  const t1 = term(n, n-1);
+  const t2 = term(k, n);
+  return { expr:"f(x) = "+term(1, n)+e, ans: e+"("+t1+"+"+t2+")",
+    opts:[e+t1, e+t2, e+"("+t1+"-"+t2+")"],
+    explain:"积法则：$u'v="+t1+e+"$，$uv'="+e+t2+"$，得 $"+e+"("+t1+"+"+t2+")$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"商法则", make(){
+  const a = ri(1,4);
+  return { expr:"f(x) = \\frac{x}{x^{2}+"+a+"}", ans:"\\frac{"+a+"-x^{2}}{(x^{2}+"+a+")^{2}}",
+    opts:["\\frac{"+a+"+x^{2}}{(x^{2}+"+a+")^{2}}", "\\frac{1-2x}{(x^{2}+"+a+")^{2}}", "\\frac{"+a+"-x^{2}}{x^{2}+"+a+"}"],
+    explain:"商法则：$(x^{2}+"+a+")-2x^{2}="+a+"-x^{2}$，得 $\\frac{"+a+"-x^{2}}{(x^{2}+"+a+")^{2}}$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"链式法则", make(){
+  const a = ri(2,4), b = ri(1,4);
+  return { expr:"f(x) = \\ln("+a+"x+"+b+")", ans:"\\frac{"+a+"}{"+a+"x+"+b+"}",
+    opts:["\\frac{1}{"+a+"x+"+b+"}", "\\frac{"+a+"}{"+(a+1)+"x}", a+"\\ln("+a+"x+"+b+")"],
+    explain:"$(\\ln u)'=u'/u$，得 $\\frac{"+a+"}{"+a+"x+"+b+"}$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"积法则", make(){
+  return { expr:"f(x) = e^{x}\\sin x", ans:"e^{x}(\\sin x+\\cos x)",
+    opts:["e^{x}(\\sin x-\\cos x)", "e^{x}\\cos x", "e^{x}\\sin x"],
+    explain:"积法则：$u'v=e^{x}\\sin x$，$uv'=e^{x}\\cos x$，得 $e^{x}(\\sin x+\\cos x)$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"商法则", make(){
+  const n = ri(1,3), k = ri(1,3);
+  return { expr:"f(x) = \\frac{"+term(1, n)+"}{e^{"+k+"x}}", ans:"\\frac{"+term(n, n-1)+"-"+term(k, n)+"}{e^{"+k+"x}}",
+    opts:["\\frac{"+term(n, n-1)+"+"+term(k, n)+"}{e^{"+k+"x}}", "\\frac{"+term(n, n-1)+"-"+term(k, n)+"}{e^{"+2*k+"x}}", "\\frac{"+term(k, n)+"}{e^{"+k+"x}}"],
+    explain:"商法则约去 $e^{"+k+"x}$，得 $\\frac{"+term(n, n-1)+"-"+term(k, n)+"}{e^{"+k+"x}}$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"积法则", make(){
+  return { expr:"f(x) = x\\ln x", ans:"\\ln x+1",
+    opts:["\\ln x", "1", "x\\ln x"],
+    explain:"积法则：$\\ln x+x\\cdot\\frac{1}{x}=\\ln x+1$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"链式法则", make(){
+  const a = ri(2,4), b = ri(1,4);
+  return { expr:"f(x) = \\sqrt{"+a+"x+"+b+"}", ans:"\\frac{"+a+"}{2\\sqrt{"+a+"x+"+b+"}}",
+    opts:["\\frac{1}{2\\sqrt{"+a+"x+"+b+"}}", "2"+a+"\\sqrt{"+a+"x+"+b+"}", "\\frac{"+a+"}{\\sqrt{"+a+"x+"+b+"}}"],
+    explain:"$(u^{1/2})'=\\frac{1}{2}u^{-1/2}\\cdot u'$，得 $\\frac{"+a+"}{2\\sqrt{"+a+"x+"+b+"}}$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"积法则", make(){
+  return { expr:"f(x) = x\\sin x", ans:"\\sin x+x\\cos x",
+    opts:["\\sin x-x\\cos x", "x\\cos x", "\\cos x"],
+    explain:"积法则：$\\sin x+x\\cos x$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"链式法则", make(){
+  return { expr:"f(x) = \\cos^{2}x", ans:"-\\sin 2x",
+    opts:["\\sin 2x", "-2\\cos x", "2\\sin x\\cos x"],
+    explain:"$2\\cos x\\cdot(-\\sin x)=-\\sin 2x$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"链式法则", make(){
+  const a = ri(2,4);
+  return { expr:"f(x) = \\arctan\\frac{x}{"+a+"}", ans:"\\frac{"+a+"}{"+(a*a)+"+x^{2}}",
+    opts:["\\frac{1}{"+(a*a)+"+x^{2}}", "\\frac{"+a+"}{1+x^{2}}", "\\frac{1}{1+x^{2}}"],
+    explain:"$(\\arctan u)'=\\frac{u'}{1+u^{2}}$，得 $\\frac{"+a+"}{"+(a*a)+"+x^{2}}$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"链式法则", make(){
+  return { expr:"f(x) = \\ln(x^{2}+1)", ans:"\\frac{2x}{x^{2}+1}",
+    opts:["\\frac{1}{x^{2}+1}", "2x\\ln(x^{2}+1)", "\\frac{2x}{(x^{2}+1)^{2}}"],
+    explain:"$(\\ln u)'=u'/u$，得 $\\frac{2x}{x^{2}+1}$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"商法则", make(){
+  return { expr:"f(x) = \\frac{x}{1+x^{2}}", ans:"\\frac{1-x^{2}}{(1+x^{2})^{2}}",
+    opts:["\\frac{1+x^{2}}{(1+x^{2})^{2}}", "\\frac{x^{2}-1}{(1+x^{2})^{2}}", "\\frac{1}{1+x^{2}}"],
+    explain:"商法则：$1+x^{2}-2x^{2}=1-x^{2}$，得 $\\frac{1-x^{2}}{(1+x^{2})^{2}}$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"deriv", tag:"积法则", make(){
+  return { expr:"f(x) = \\sin x\\cos x", ans:"\\cos 2x",
+    opts:["\\sin 2x", "-\\cos 2x", "\\cos^{2}x"],
+    explain:"$\\cos^{2}x-\\sin^{2}x=\\cos 2x$。" };
+}});
+
+/* ---------- 进阶 · 积分 ---------- */
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"凑微分", make(){
+  return { expr:"\\int x\\,e^{x^{2}}\\,dx", ans:"\\frac{1}{2}e^{x^{2}}",
+    opts:["x\\,e^{x^{2}}", "2e^{x^{2}}", "\\frac{1}{2}x^{2}e^{x^{2}}"],
+    explain:"凑微分：$x\\,dx=\\frac{1}{2}d(x^{2})$，得 $\\frac{1}{2}e^{x^{2}}+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"凑微分", make(){
+  return { expr:"\\int 2x\\cos(x^{2})\\,dx", ans:"\\sin(x^{2})",
+    opts:["-\\sin(x^{2})", "2x\\sin(x^{2})", "\\cos(x^{2})"],
+    explain:"凑微分：$2x\\,dx=d(x^{2})$，得 $\\sin(x^{2})+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"凑微分", make(){
+  return { expr:"\\int \\tan x\\,dx", ans:"-\\ln|\\cos x|",
+    opts:["\\ln|\\cos x|", "\\ln|\\sin x|", "\\sec^{2}x"],
+    explain:"$\\int\\tan x\\,dx=-\\ln|\\cos x|+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"分部积分", make(){
+  return { expr:"\\int \\ln x\\,dx", ans:"x\\ln x-x",
+    opts:["x\\ln x+x", "\\frac{1}{x}", "\\frac{(\\ln x)^{2}}{2}"],
+    explain:"分部：$x\\ln x-\\int x\\cdot\\frac{1}{x}dx=x\\ln x-x+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"分部积分", make(){
+  return { expr:"\\int x\\,e^{x}\\,dx", ans:"(x-1)e^{x}",
+    opts:["(x+1)e^{x}", "x e^{x}", "\\frac{x^{2}}{2}e^{x}"],
+    explain:"分部：$xe^{x}-\\int e^{x}dx=(x-1)e^{x}+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"分部积分", make(){
+  return { expr:"\\int x\\sin x\\,dx", ans:"-x\\cos x+\\sin x",
+    opts:["x\\cos x+\\sin x", "-x\\cos x-\\sin x", "-x\\sin x+\\cos x"],
+    explain:"分部：$-x\\cos x+\\int\\cos x\\,dx=-x\\cos x+\\sin x+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"公式套用", make(){
+  const a = ri(2,4), a2 = a*a;
+  return { expr:"\\int \\frac{1}{x^{2}+"+a2+"}\\,dx", ans:"\\frac{1}{"+a+"}\\arctan\\frac{x}{"+a+"}",
+    opts:["\\arctan\\frac{x}{"+a+"}", "\\frac{1}{"+a+"}\\arcsin\\frac{x}{"+a+"}", "\\frac{1}{"+a+"}\\ln(x^{2}+"+a2+")"],
+    explain:"$\\int\\frac{dx}{x^{2}+a^{2}}=\\frac{1}{a}\\arctan\\frac{x}{a}+C$，$a="+a+"$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"公式套用", make(){
+  const a = ri(2,4), a2 = a*a;
+  return { expr:"\\int \\frac{1}{\\sqrt{"+a2+"-x^{2}}}\\,dx", ans:"\\arcsin\\frac{x}{"+a+"}",
+    opts:["\\arccos\\frac{x}{"+a+"}", "\\frac{1}{"+a+"}\\arcsin\\frac{x}{"+a+"}", "\\arctan\\frac{x}{"+a+"}"],
+    explain:"$\\int\\frac{dx}{\\sqrt{a^{2}-x^{2}}}=\\arcsin\\frac{x}{a}+C$，不乘 $\\frac{1}{a}$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"凑微分", make(){
+  const a = ri(2,5);
+  return { expr:"\\int \\frac{x}{x^{2}+"+a+"}\\,dx", ans:"\\frac{1}{2}\\ln(x^{2}+"+a+")",
+    opts:["\\ln(x^{2}+"+a+")", "\\frac{1}{2}\\ln|x|", "\\frac{1}{2}\\arctan(x^{2}+"+a+")"],
+    explain:"分子是分母导数一半：$\\frac{1}{2}\\ln(x^{2}+"+a+")+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"循环分部", make(){
+  return { expr:"\\int e^{x}\\sin x\\,dx", ans:"\\frac{e^{x}(\\sin x-\\cos x)}{2}",
+    opts:["\\frac{e^{x}(\\sin x+\\cos x)}{2}", "e^{x}\\sin x", "\\frac{e^{x}(\\cos x-\\sin x)}{2}"],
+    explain:"两次分部后回代：$I=\\frac{e^{x}(\\sin x-\\cos x)}{2}+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"换元", make(){
+  const a = ri(2,4), b = ri(1,4);
+  return { expr:"\\int \\frac{1}{"+a+"x+"+b+"}\\,dx", ans:"\\frac{1}{"+a+"}\\ln|"+a+"x+"+b+"|",
+    opts:["\\ln|"+a+"x+"+b+"|", "\\frac{1}{"+b+"}\\ln|"+a+"x+"+b+"|", "\\frac{"+a+"}{"+a+"x+"+b+"}"],
+    explain:"换元 $u="+a+"x+"+b+"$，$du="+a+"dx$，得 $\\frac{1}{"+a+"}\\ln|"+a+"x+"+b+"|+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"降次", make(){
+  return { expr:"\\int \\sin^{2}x\\,dx", ans:"\\frac{x}{2}-\\frac{\\sin 2x}{4}",
+    opts:["\\frac{x}{2}+\\frac{\\sin 2x}{4}", "\\frac{\\sin^{3}x}{3}", "x-\\sin x\\cos x"],
+    explain:"降次：$\\sin^{2}x=\\frac{1-\\cos 2x}{2}$，得 $\\frac{x}{2}-\\frac{\\sin 2x}{4}+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"降次", make(){
+  return { expr:"\\int \\cos^{2}x\\,dx", ans:"\\frac{x}{2}+\\frac{\\sin 2x}{4}",
+    opts:["\\frac{x}{2}-\\frac{\\sin 2x}{4}", "\\frac{\\cos^{3}x}{3}", "x+\\sin x\\cos x"],
+    explain:"降次：$\\cos^{2}x=\\frac{1+\\cos 2x}{2}$，得 $\\frac{x}{2}+\\frac{\\sin 2x}{4}+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"凑微分", make(){
+  return { expr:"\\int \\sec x\\,dx", ans:"\\ln|\\sec x+\\tan x|",
+    opts:["\\ln|\\sec x-\\tan x|", "\\sec x\\tan x", "\\tan x+\\sec^{2}x"],
+    explain:"$\\int\\sec x\\,dx=\\ln|\\sec x+\\tan x|+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"分部积分", make(){
+  return { expr:"\\int x\\cos x\\,dx", ans:"x\\sin x+\\cos x",
+    opts:["x\\sin x-\\cos x", "-x\\sin x+\\cos x", "x\\cos x-\\sin x"],
+    explain:"分部：$x\\sin x-\\int\\sin x\\,dx=x\\sin x+\\cos x+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"分部积分", make(){
+  return { expr:"\\int \\arctan x\\,dx", ans:"x\\arctan x-\\frac{1}{2}\\ln(1+x^{2})",
+    opts:["x\\arctan x+\\frac{1}{2}\\ln(1+x^{2})", "\\frac{1}{1+x^{2}}", "\\frac{(\\arctan x)^{2}}{2}"],
+    explain:"分部：$x\\arctan x-\\frac{1}{2}\\ln(1+x^{2})+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"凑微分", make(){
+  return { expr:"\\int \\frac{x}{1+x^{2}}\\,dx", ans:"\\frac{1}{2}\\ln(1+x^{2})",
+    opts:["\\ln(1+x^{2})", "\\arctan x", "\\frac{1}{2}\\arctan x"],
+    explain:"$\\int\\frac{x}{1+x^{2}}dx=\\frac{1}{2}\\ln(1+x^{2})+C$。" };
+}});
+TEMPLATES.push({ level:"advanced", type:"integ", tag:"凑微分", make(){
+  return { expr:"\\int \\frac{x}{\\sqrt{1+x^{2}}}\\,dx", ans:"\\sqrt{1+x^{2}}",
+    opts:["\\frac{1}{\\sqrt{1+x^{2}}}", "2\\sqrt{1+x^{2}}", "\\ln(1+x^{2})"],
+    explain:"凑微分：$x\\,dx=\\frac{1}{2}d(1+x^{2})$，得 $\\sqrt{1+x^{2}}+C$。" };
+}});
+
+/* =====================================================
+   ===== 索引 ===========================================
+   ===================================================== */
+const LEVEL_TPL = {
+  basic:    TEMPLATES.map((t,i)=>i).filter(i=>TEMPLATES[i].level==="basic"),
+  advanced: TEMPLATES.map((t,i)=>i).filter(i=>TEMPLATES[i].level==="advanced"),
+  mixed:    TEMPLATES.map((_,i)=>i)
+};
+const LEVEL_NAME = { basic:"基础", advanced:"进阶", mixed:"混合" };
+const TOPIC_NAME = { deriv:"求导", integ:"积分", mixed:"混合" };
+const TIME_PER_Q = { basic:25, advanced:35, mixed:30 };
+
+/* =====================================================
+   ===== 出题：按主题 + 难度过滤 =========================
+   ===================================================== */
+const FALLBACK_OPTS = ["0", "1", "x", "x^{2}", "e^{x}", "\\sin x", "\\cos x", "\\ln x"];
+function buildQuestions(level, count, topic){
+  let pool = LEVEL_TPL[level].filter(i => topic === "mixed" || TEMPLATES[i].type === topic);
+  if(!pool.length) pool = LEVEL_TPL[level];
+  if(!pool.length) throw new Error("题库为空");
+
+  const idxs = [];
+  while(idxs.length < count){
+    const cyc = shuffle(pool);
+    for(const i of cyc){
+      if(idxs.length >= count) break;
+      idxs.push(i);
+    }
+  }
+  const out = [];
+  for(let k=0;k<count;k++){
+    const tpl = TEMPLATES[idxs[k]];
+    let q = tpl.make();
+    let guard = 0;
+    while(q.opts.indexOf(q.ans) !== -1 && guard < 30){ q = tpl.make(); guard++; }
+    const opts = [];
+    q.opts.forEach(la=>{ if(la !== q.ans && opts.indexOf(la) === -1) opts.push(la); });
+    let fi = 0;
+    while(opts.length < 3 && fi < FALLBACK_OPTS.length){
+      const fb = FALLBACK_OPTS[fi++];
+      if(fb !== q.ans && opts.indexOf(fb) === -1) opts.push(fb);
+    }
+    const suffix = tpl.type === "integ" ? "+C" : "";
+    const all = [{latex:q.ans + suffix, correct:true}]
+      .concat(opts.slice(0,3).map(la=>({latex:la + suffix, correct:false})));
+    out.push({ expr:q.expr, explain:q.explain, type:tpl.type, tag:tpl.tag || "", options:shuffle(all) });
+  }
+  return out;
+}
+
+/* =====================================================
+   ===== 路由 ===========================================
+   ===================================================== */
+const VIEWS = ["home","setup","game","result","ranking","formula"];
+function route(){
+  let hash = location.hash.replace("#","");
+  if(VIEWS.indexOf(hash) === -1) hash = "home";
+  VIEWS.forEach(v=>$("#"+v).classList.toggle("active", v === hash));
+  $$(".nav-link").forEach(n=>{
+    if(n.dataset.nav) n.classList.toggle("active", n.dataset.nav === hash);
+  });
+  if(hash === "ranking"){
+    renderRanking();
+    if(Cloud.room) Cloud.sync();
+  }
+  if(hash === "formula") renderFormula();
+}
+$$("[data-nav]").forEach(b=>{
+  b.addEventListener("click", ()=>{ location.hash = b.dataset.nav; window.scrollTo({top:0}); });
+});
+window.addEventListener("hashchange", route);
+
+/* =====================================================
+   ===== 音效开关 =======================================
+   ===================================================== */
+const SOUND_KEY = "dati_topic_sound_v3";
+const btnSound = $("#btnSound");
+function applySoundState(){
+  let off = false;
+  try{ off = localStorage.getItem(SOUND_KEY) === "0"; }catch(e){}
+  Sound.enabled = !off;
+  btnSound.textContent = off ? "🔇" : "🔊";
+  btnSound.title = off ? "音效已关闭（点击开启）" : "音效已开启（点击关闭）";
+}
+try{ applySoundState(); }catch(e){}
+btnSound.addEventListener("click", ()=>{
+  let off = false;
+  try{ off = localStorage.getItem(SOUND_KEY) === "0"; }catch(e){}
+  try{ localStorage.setItem(SOUND_KEY, off ? "1" : "0"); }catch(e){}
+  applySoundState();
+  if(Sound.enabled){ Sound.init(); Sound.beep(660, 0.1, "sine", 0.06); }
+});
+
+/* =====================================================
+   ===== 设置面板 =======================================
+   ===================================================== */
+let cfg = { topic:"mixed", level:"mixed", count:"15", timed:"1" };
+function bindOpts(id, key){
+  const wrap = $(id);
+  wrap.querySelectorAll(".opt").forEach(o=>{
+    o.addEventListener("click", ()=>{
+      wrap.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));
+      o.classList.add("sel");
+      cfg[key] = o.dataset.val;
+    });
+  });
+}
+bindOpts("#topicOpts","topic");
+bindOpts("#levelOpts","level");
+bindOpts("#countOpts","count");
+bindOpts("#timeOpts","timed");
+
+$$(".mode[data-topic]").forEach(m=>{
+  m.addEventListener("click", ()=>{
+    cfg.topic = m.dataset.topic;
+    $$("#topicOpts .opt").forEach(o=>o.classList.toggle("sel", o.dataset.val === cfg.topic));
+    location.hash = "setup";
+    window.scrollTo({top:0});
+  });
+});
+
+$("#btnStart").addEventListener("click", startGame);
+document.addEventListener("keydown", e=>{
+  if(e.key === "Enter" && e.target && e.target.id !== "btnNext"){
+    if($("#setup").classList.contains("active")) startGame();
+  }
+});
+
+/* =====================================================
+   ===== 个人最佳（按主题分别记录）=====================
+   ===================================================== */
+const BEST_KEY = "dati_topic_best_v3";
+function loadBestAll(){
+  try{ return JSON.parse(localStorage.getItem(BEST_KEY)) || {}; }catch(e){ return {}; }
+}
+function saveBestAll(obj){
+  try{ localStorage.setItem(BEST_KEY, JSON.stringify(obj)); }catch(e){}
+}
+function getBest(topic){
+  const all = loadBestAll();
+  return all[topic] || null;
+}
+function setBest(topic, record){
+  const all = loadBestAll();
+  all[topic] = record;
+  saveBestAll(all);
+}
+
+/* =====================================================
+   ===== 排行榜数据层（本地 + 云端合并）=================
+   ===================================================== */
+const RANK_KEY = "dati_topic_rank_v4";
+const ROOM_KEY = "dati_cloud_room_v1";
+const RANK_LIMIT = 300;
+
+function rankCmp(a, b){
+  return (b.score - a.score) || (a.time - b.time) || ((a.ts || 0) - (b.ts || 0));
+}
+function loadRank(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
+    return Array.isArray(raw) ? raw : [];
+  }catch(e){ return []; }
+}
+function saveRankList(list){
+  try{
+    const slim = (list || []).slice().sort(rankCmp).slice(0, RANK_LIMIT);
+    localStorage.setItem(RANK_KEY, JSON.stringify(slim));
+  }catch(e){}
+}
+/* 按 id 并集合并：记录一经写入即不可变，按时间戳取新 */
+function mergeRankLists(a, b){
+  const map = new Map();
+  const put = r => {
+    if(!r || typeof r !== "object") return;
+    const id = r.id || ("anon-" + [r.name, r.score, r.time, r.ts].join("|"));
+    const rec = Object.assign({id}, r);
+    const prev = map.get(id);
+    if(!prev) map.set(id, rec);
+    else if((rec.ts || 0) > (prev.ts || 0)) map.set(id, Object.assign({}, prev, rec, {id}));
+  };
+  (a || []).forEach(put);
+  (b || []).forEach(put);
+  return Array.from(map.values()).sort(rankCmp);
+}
+/* 老版本数据迁移 */
+(function migrateRankV3(){
+  try{
+    const OLD = "dati_topic_rank_v3";
+    const raw = localStorage.getItem(OLD);
+    if(!raw) return;
+    const old = JSON.parse(raw);
+    if(Array.isArray(old) && old.length){
+      const base = Date.now() - old.length * 1000;
+      const stamped = old.map((r, i) => Object.assign({}, r, {
+        id: "v3-" + i + "-" + (r.name || "x"),
+        ts: r.ts || (base + i * 1000)
+      }));
+      saveRankList(mergeRankLists(loadRank(), stamped));
+    }
+    localStorage.removeItem(OLD);
+  }catch(e){}
+})();
+
+/* =====================================================
+   ===== 云同步（多设备联机排行榜）=====================
+   -----------------------------------------------------
+   后端：jsonblob.com 免费 JSON 存储（无需注册/密钥）
+     POST   创建 → Location 返回房间号
+     GET    读取
+     PUT    覆盖写入
+   每台设备：拉取 → 按 id 合并 → 回写 → 本地缓存
+   ===================================================== */
+const CLOUD_API = "https://jsonblob.com/api/jsonBlob";
+
+const Cloud = {
+  room: "",
+  status: "off",      // off | sync | ok | err
+  lastSync: 0,
+  busy: false,
+  pollTimer: null,
+
+  load(){
+    try{ this.room = localStorage.getItem(ROOM_KEY) || ""; }catch(e){ this.room = ""; }
+  },
+  save(){
+    try{
+      if(this.room) localStorage.setItem(ROOM_KEY, this.room);
+      else localStorage.removeItem(ROOM_KEY);
+    }catch(e){}
+  },
+  url(){
+    return CLOUD_API + "/" + encodeURIComponent(this.room);
+  },
+
+  async create(){
+    const res = await fetch(CLOUD_API, {
+      method: "POST",
+      headers: {"Content-Type":"application/json", "Accept":"application/json"},
+      body: JSON.stringify({app:"deriv-integ-quiz", v:1, records:[], ts:Date.now()})
+    });
+    if(!res.ok) throw new Error("创建失败 HTTP " + res.status);
+    let id = "";
+    const loc = res.headers.get("Location") || res.headers.get("location") || "";
+    if(loc) id = loc.split("/").filter(Boolean).pop();
+    if(!id){
+      try{
+        const j = await res.json();
+        let v = j.id || j.uri || j.location || "";
+        if(typeof v === "string" && v.includes("/")) v = v.split("/").filter(Boolean).pop();
+        id = String(v || "");
+      }catch(e){}
+    }
+    if(!id) throw new Error("服务端未返回房间号");
+    return id;
+  },
+
+  async pull(){
+    const res = await fetch(this.url(), {headers:{"Accept":"application/json"}, cache:"no-store"});
+    if(res.status === 404) throw new Error("房间不存在（可能已过期）");
+    if(!res.ok) throw new Error("读取失败 HTTP " + res.status);
+    const data = await res.json();
+    if(Array.isArray(data)) return data;
+    if(data && Array.isArray(data.records)) return data.records;
+    return [];
+  },
+
+  async push(records){
+    const res = await fetch(this.url(), {
+      method: "PUT",
+      headers: {"Content-Type":"application/json", "Accept":"application/json"},
+      body: JSON.stringify({app:"deriv-integ-quiz", v:1, records, ts:Date.now()})
+    });
+    if(!res.ok) throw new Error("上传失败 HTTP " + res.status);
+  },
+
+  async sync(){
+    if(!this.room || this.busy) return;
+    this.busy = true;
+    setCloudUI("sync");
+    try{
+      const remote = await this.pull();
+      const merged = mergeRankLists(loadRank(), remote);
+      saveRankList(merged);
+
+      /* 只有云端缺记录时才回写，减少写操作 */
+      const changed = merged.length !== remote.length;
+      if(changed) await this.push(merged);
+
+      this.lastSync = Date.now();
+      setCloudUI("ok");
+      if(location.hash === "#ranking") renderRanking();
+      if(location.hash === "#result") updateResultCloudHint();
+    }catch(e){
+      const msg = (e && e.message) ? e.message : "网络异常";
+      setCloudUI("err", msg);
+      if(msg.indexOf("房间不存在") >= 0){
+        toast("房间不存在或已过期，已退出联机");
+        leaveRoom(true);
+      }
+    }finally{
+      this.busy = false;
+    }
+  }
+};
+Cloud.load();
+
+/* 邀请链接 ?room=xxx 自动加入 */
+(function initRoomFromURL(){
+  try{
+    const q = new URLSearchParams(location.search);
+    const r = q.get("room");
+    if(r && r.trim()){
+      Cloud.room = r.trim();
+      Cloud.save();
+      const clean = location.href.split("?")[0].split("#")[0] + (location.hash || "");
+      history.replaceState(null, "", clean);
+    }
+  }catch(e){}
+})();
+
+function setCloudUI(state, msg){
+  if(state) Cloud.status = state;
+  const panel = $("#cloudPanel");
+  if(!panel) return;
+  const on = !!Cloud.room;
+  const st = on ? (Cloud.status === "off" ? "ok" : Cloud.status) : "off";
+  panel.className = "cloud-panel st-" + st;
+
+  $("#cloudIco").textContent = on ? "🌐" : "💻";
+  $("#cloudTitle").innerHTML = on
+    ? '联机中 · 房间 <code>' + esc(Cloud.room) + '</code>'
+    : '本机模式';
+
+  const desc = $("#cloudDesc");
+  if(!on){
+    desc.textContent = "排行榜只保存在这台设备。创建或加入房间后，多台设备共享同一个排行榜。";
+  } else if(st === "sync"){
+    desc.textContent = "正在与云端同步…";
+  } else if(st === "err"){
+    desc.textContent = "同步失败：" + (msg || "网络异常") + "（成绩仍保存在本机）";
+  } else {
+    const t = Cloud.lastSync
+      ? new Date(Cloud.lastSync).toLocaleTimeString("zh-CN", {hour12:false})
+      : "—";
+    desc.textContent = "已同步 · " + t + " · 共 " + loadRank().length + " 条记录（每 15 秒自动刷新）";
+  }
+
+  $("#btnCreateRoom").style.display = on ? "none" : "";
+  $("#btnJoinRoom").style.display = on ? "none" : "";
+  $("#btnCopyRoom").style.display = on ? "" : "none";
+  $("#btnSyncNow").style.display = on ? "" : "none";
+  $("#btnLeaveRoom").style.display = on ? "" : "none";
+}
+
+function leaveRoom(silent){
+  Cloud.room = "";
+  Cloud.save();
+  Cloud.lastSync = 0;
+  Cloud.status = "off";
+  setCloudUI("off");
+  renderRanking();
+  if(!silent) toast("已退出联机，回到本机模式");
+}
+
+async function createRoom(){
+  const btn = $("#btnCreateRoom");
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = "创建中…";
+  try{
+    const id = await Cloud.create();
+    Cloud.room = id;
+    Cloud.save();
+    await Cloud.sync();
+    renderRanking();
+    toast("房间已创建：" + id + " · 点击「复制邀请链接」分享给同学");
+  }catch(e){
+    alert("创建房间失败：" + (e.message || "网络异常") +
+      "\n\n可尝试：\n1. 检查网络后重试\n2. 改用「加入房间」输入已有的房间号\n3. 网络受限时仍可用本机模式");
+  }finally{
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
+async function joinRoom(code){
+  code = String(code || "").trim();
+  if(!code) return;
+  if(code.includes("/")) code = code.split("?").pop().split("/").filter(Boolean).pop();
+  if(!code) return;
+  Cloud.room = code;
+  Cloud.save();
+  setCloudUI("sync");
+  await Cloud.sync();
+  if(Cloud.status === "ok"){
+    toast("已加入房间 " + code + "，成绩将自动同步");
+    renderRanking();
+  }
+}
+
+/* ---- 联机面板按钮 ---- */
+$("#btnCreateRoom").addEventListener("click", createRoom);
+$("#btnJoinRoom").addEventListener("click", ()=>{
+  $("#roomModal").style.display = "flex";
+  setTimeout(()=>$("#roomInput").focus(), 30);
+});
+$("#btnRoomCancel").addEventListener("click", ()=>{
+  $("#roomModal").style.display = "none";
+  $("#roomInput").value = "";
+});
+$("#btnRoomOk").addEventListener("click", async ()=>{
+  const v = $("#roomInput").value.trim();
+  if(!v){ $("#roomInput").focus(); return; }
+  $("#roomModal").style.display = "none";
+  $("#roomInput").value = "";
+  await joinRoom(v);
+});
+$("#roomInput").addEventListener("keydown", e=>{
+  if(e.key === "Enter") $("#btnRoomOk").click();
+});
+$("#roomModal").addEventListener("click", e=>{
+  if(e.target === $("#roomModal")) $("#btnRoomCancel").click();
+});
+$("#btnCopyRoom").addEventListener("click", async ()=>{
+  const base = location.href.split("?")[0].split("#")[0];
+  const url = base + "?room=" + encodeURIComponent(Cloud.room);
+  try{
+    await navigator.clipboard.writeText(url);
+    toast("邀请链接已复制，发给同学打开即可加入");
+  }catch(e){
+    try{ window.prompt("复制下面的邀请链接：", url); }catch(_){}
+  }
+});
+$("#btnSyncNow").addEventListener("click", ()=>{ Cloud.sync(); });
+$("#btnLeaveRoom").addEventListener("click", ()=>{
+  if(confirm("退出联机后，本机成绩仍会保留，但不再同步。确定退出？")) leaveRoom();
+});
+
+/* 自动轮询：仅在排行榜页面 */
+setInterval(()=>{
+  if(document.hidden) return;
+  if(!Cloud.room) return;
+  if(location.hash === "#ranking") Cloud.sync();
+}, 15000);
+
+/* 回到页面时补一次同步 */
+window.addEventListener("focus", ()=>{
+  if(Cloud.room && !document.hidden) Cloud.sync();
+});
+
+/* =====================================================
+   ===== 游戏逻辑 =======================================
+   ===================================================== */
+let G = null;
+const RING_LEN = 100.53;
+
+function startGame(){
+  Sound.init();
+  const name = $("#pname").value.trim();
+  if(!name){
+    $("#pname").focus();
+    $("#pname").style.borderColor = "var(--danger)";
+    setTimeout(()=>$("#pname").style.borderColor = "", 1500);
+    return;
+  }
+  const count = parseInt(cfg.count,10);
+  clearInterval(G && G.timer);
+  G = {
+    name:name, level: cfg.level, topic: cfg.topic, timed: cfg.timed === "1",
+    qs: buildQuestions(cfg.level, count, cfg.topic),
+    idx:0, score:0, combo:0, correct:0, wrong:0, locked:false, lastPick:-1,
+    start: Date.now(), timeLeft: TIME_PER_Q[cfg.level], timer:null,
+    wrongList: [], maxCombo: 0, lastGain: 0
+  };
+  location.hash = "game";
+  renderQuestion();
+}
+
+function updateRing(){
+  const ring = $("#gRing");
+  if(!ring) return;
+  const total = TIME_PER_Q[G.level];
+  const ratio = Math.max(0, Math.min(1, G.timeLeft / total));
+  ring.style.strokeDashoffset = String((1 - ratio) * RING_LEN);
+  ring.classList.toggle("warn", G.timeLeft <= 5);
+}
+
+function applyTopicUI(){
+  const t = G.topic;
+  $("#gTopicChip").className = "stat-chip chip-topic topic-" + t;
+  $("#gTopicName").textContent = TOPIC_NAME[t];
+  $("#gProgress").className = "progress topic-" + t;
+}
+
+function renderQuestion(){
+  const q = G.qs[G.idx];
+  G.locked = false;
+  G.lastPick = -1;
+  applyTopicUI();
+  $("#gIdx").textContent = G.idx + 1;
+  $("#gTotal").textContent = G.qs.length;
+  $("#gScore").textContent = G.score;
+  $("#gCombo").textContent = G.combo;
+  $("#gUsed").textContent = Math.round((Date.now() - G.start)/1000);
+  $("#gBar").style.width = ((G.idx+1)/G.qs.length*100) + "%";
+
+  const typeLabel = q.type === "deriv" ? "导数" : "积分";
+  const typeCls = q.type === "deriv" ? "tag-deriv" : "tag-integ";
+  $("#gLevelTag").innerHTML =
+    LEVEL_NAME[G.level] + " · 第 " + (G.idx+1) + " 题 " +
+    '<span class="tag-pill '+typeCls+'">'+typeLabel+'</span>' +
+    (q.tag ? ' <span class="tag-pill tag-sub">'+escHTML(q.tag)+'</span>' : "");
+
+  const card = $("#gCard");
+  card.classList.remove("flash-good","flash-bad","hint-deriv","hint-integ");
+  card.classList.add(q.type === "deriv" ? "hint-deriv" : "hint-integ");
+
+  $("#gExpr").innerHTML = texToHTML(q.expr);
+  $("#gHint").textContent = q.type === "deriv" ? "求 f′(x)：" : "求不定积分（C 为任意常数）：";
+  $("#gScoreChip").classList.toggle("combo-active", G.combo >= 3);
+
+  const wrap = $("#gOptions");
+  wrap.innerHTML = "";
+  const letters = ["A","B","C","D"];
+  q.options.forEach((op,i)=>{
+    const b = document.createElement("button");
+    b.className = "ans-opt";
+    b.innerHTML =
+      '<span class="idx">'+letters[i]+'</span>'+
+      '<span class="math"></span>'+
+      '<span class="kbd-hint">'+letters[i]+'</span>';
+    b.querySelector(".math").innerHTML = texToHTML(op.latex);
+    b.addEventListener("click", ()=>answer(i));
+    wrap.appendChild(b);
+  });
+
+  $("#gFeedback").classList.remove("show","good","bad");
+  $("#btnNext").style.display = "none";
+  clearInterval(G.timer);
+  const tw = $("#gTimeWrap");
+  const updateUsed = ()=>{ $("#gUsed").textContent = Math.round((Date.now() - G.start)/1000); };
+
+  if(G.timed){
+    G.timeLeft = TIME_PER_Q[G.level];
+    tw.style.display = "";
+    $("#gTime").textContent = G.timeLeft;
+    $("#gTime").style.color = "";
+    updateRing();
+    G.timer = setInterval(()=>{
+      G.timeLeft--;
+      $("#gTime").textContent = Math.max(0, G.timeLeft);
+      $("#gTime").style.color = G.timeLeft <= 5 ? "var(--danger)" : "";
+      updateRing();
+      updateUsed();
+      if(G.timeLeft <= 0){ clearInterval(G.timer); onTimeout(); }
+    }, 1000);
+  } else {
+    tw.style.display = "none";
+    G.timer = setInterval(updateUsed, 1000);
+  }
+}
+
+function lockOptions(correctIdx){
+  const btns = $$("#gOptions .ans-opt");
+  btns.forEach((b,i)=>{
+    b.disabled = true;
+    if(i === correctIdx) b.classList.add("correct");
+    else if(i === G.lastPick) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+}
+function flashCard(good){
+  const card = $("#gCard");
+  card.classList.remove("flash-good","flash-bad");
+  void card.offsetWidth;
+  card.classList.add(good ? "flash-good" : "flash-bad");
+}
+function showFeedback(good, title, explain){
+  const fb = $("#gFeedback");
+  fb.classList.remove("show","good","bad");
+  fb.classList.add("show", good ? "good" : "bad");
+  $("#gFbTitle").innerHTML = good
+    ? "回答正确 · +" + G.lastGain + " 分"
+    : title;
+  const ex = $("#gFbExplain");
+  ex.innerHTML = "";
+  renderExplain(ex, explain);
+  $("#btnNext").style.display = "";
+}
+function popScore(text, color){
+  const r = $("#gExpr").getBoundingClientRect();
+  floatScore(text, r.left + r.width/2, r.top + r.height/2, color);
+}
+function answer(i){
+  if(!G || G.locked) return;
+  G.locked = true;
+  clearInterval(G.timer);
+  const q = G.qs[G.idx];
+  const picked = q.options[i];
+  G.lastPick = i;
+  const correctIdx = q.options.findIndex(o=>o.correct);
+  lockOptions(correctIdx);
+
+  if(picked.correct){
+    G.combo++;
+    if(G.combo > G.maxCombo) G.maxCombo = G.combo;
+    const bonus = Math.min(G.combo-1, 5) * 2;
+    G.lastGain = 10 + bonus;
+    G.score += G.lastGain;
+    G.correct++;
+    Sound.correct(G.combo);
+    flashCard(true);
+    popScore("+" + G.lastGain, "#52d985");
+    showFeedback(true, "", q.explain);
+  } else {
+    G.combo = 0;
+    G.lastGain = 0;
+    G.score = Math.max(0, G.score - 2);
+    G.wrong++;
+    Sound.wrong();
+    flashCard(false);
+    popScore("-2", "#ff6b6b");
+    showFeedback(false, "回答错误 · -2 分", "正确答案见绿色选项。" + q.explain);
+    G.wrongList.push({
+      expr:q.expr, type:q.type, tag:q.tag,
+      picked:picked.latex, correct:q.options[correctIdx].latex,
+      explain:q.explain
+    });
+  }
+  $("#gScore").textContent = G.score;
+  $("#gCombo").textContent = G.combo;
+  $("#gScoreChip").classList.toggle("combo-active", G.combo >= 3);
+}
+function onTimeout(){
+  if(!G || G.locked) return;
+  G.locked = true;
+  const q = G.qs[G.idx];
+  G.lastPick = -1;
+  const correctIdx = q.options.findIndex(o=>o.correct);
+  lockOptions(correctIdx);
+  G.combo = 0;
+  G.lastGain = 0;
+  G.score = Math.max(0, G.score - 2);
+  G.wrong++;
+  Sound.timeout();
+  flashCard(false);
+  popScore("-2", "#ff6b6b");
+  $("#gScore").textContent = G.score;
+  $("#gCombo").textContent = 0;
+  $("#gScoreChip").classList.remove("combo-active");
+  showFeedback(false, "超时 · -2 分", "正确答案见绿色选项。" + q.explain);
+  G.wrongList.push({
+    expr:q.expr, type:q.type, tag:q.tag,
+    picked:"（超时未作答）", correct:q.options[correctIdx].latex,
+    explain:q.explain
+  });
+}
+$("#btnNext").addEventListener("click", ()=>{
+  G.idx++;
+  if(G.idx >= G.qs.length) finishGame();
+  else renderQuestion();
+});
+
+function finishGame(){
+  clearInterval(G.timer);
+  const used = Math.round((Date.now() - G.start)/1000);
+  G.used = used;
+  $("#rScore").innerHTML = G.score + '<small> 分</small>';
+  $("#rCorrect").textContent = G.correct;
+  $("#rWrong").textContent = G.wrong;
+  $("#rTime").textContent = used + "s";
+
+  const acc = Math.round(G.correct / G.qs.length * 100);
+  let v;
+  if(acc >= 90) v = "无可挑剔，公式大师！";
+  else if(acc >= 75) v = "状态不错，继续保持！";
+  else if(acc >= 60) v = "基本掌握，再刷一轮更稳。";
+  else v = "别灰心，先看公式表，再来一轮。";
+  $("#rVerdict").textContent = G.name + " · 正确率 " + acc + "% · " + v;
+
+  const badge = $("#rTopicBadge");
+  badge.textContent = TOPIC_NAME[G.topic] + " · " + LEVEL_NAME[G.level];
+  badge.className = "topic-badge topic-" + G.topic;
+
+  const best = getBest(G.topic);
+  const bestEl = $("#rBest");
+  const isNew = !best || G.score > best.score || (G.score === best.score && used < best.time);
+  if(isNew){
+    setBest(G.topic, {name:G.name, score:G.score, time:used, correct:G.correct, total:G.qs.length});
+    bestEl.style.display = "inline-block";
+    bestEl.classList.add("new-best");
+    bestEl.innerHTML = "🏆 " + TOPIC_NAME[G.topic] + "新纪录：" + G.score + " 分<b>" + used + "s</b>";
+  } else {
+    bestEl.style.display = "inline-block";
+    bestEl.classList.remove("new-best");
+    bestEl.innerHTML = TOPIC_NAME[G.topic] + "个人最佳：" + best.score + " 分 · 用时 " + best.time + "s";
+  }
+
+  renderReview(G.wrongList);
+  saveRank(G);
+  updateResultCloudHint();
+
+  if(Cloud.room){
+    Cloud.sync();
+  }
+
+  Sound.finish();
+  location.hash = "result";
+}
+
+function updateResultCloudHint(){
+  const el = $("#rCloudHint");
+  if(!el) return;
+  if(Cloud.room){
+    if(Cloud.status === "err") el.textContent = "⚠ 联机同步失败，成绩已保存到本机";
+    else if(Cloud.busy) el.textContent = "🌐 正在同步到房间 " + Cloud.room + " …";
+    else el.textContent = "🌐 已提交到联机排行榜 · 房间 " + Cloud.room;
+  } else {
+    el.textContent = "成绩已保存到本机排行榜（可在排行榜页开启联机共享）";
+  }
+}
+
+function renderReview(wrongList){
+  const wrap = $("#rReviewWrap");
+  const listEl = $("#rReviewList");
+  const countEl = $("#rWrongCount");
+  if(!wrongList || !wrongList.length){
+    wrap.style.display = "none";
+    return;
+  }
+  wrap.style.display = "block";
+  countEl.textContent = wrongList.length;
+  listEl.style.display = "none";
+  listEl.innerHTML = "";
+
+  wrongList.forEach((w, i)=>{
+    const typeLabel = w.type === "deriv" ? "导数" : "积分";
+    const typeCls = w.type === "deriv" ? "deriv" : "integ";
+    const item = document.createElement("div");
+    item.className = "review-item";
+    const qLine = document.createElement("div");
+    qLine.className = "review-q";
+    qLine.innerHTML =
+      '<span class="qno">#'+(i+1)+'</span>' +
+      '<span class="type-tag '+typeCls+'">'+typeLabel+'</span>' +
+      (w.tag ? '<span class="qno">'+escHTML(w.tag)+'</span>' : '') +
+      '<span class="math"></span>';
+    qLine.querySelector(".math").innerHTML = texToHTML(w.expr);
+    item.appendChild(qLine);
+
+    const ansLine = document.createElement("div");
+    ansLine.className = "review-ans";
+    const bad = document.createElement("span");
+    bad.className = "bad";
+    bad.innerHTML = "你的答案：" + (w.picked === "（超时未作答）" ? escHTML(w.picked) : texToHTML(w.picked));
+    const good = document.createElement("span");
+    good.className = "good";
+    good.innerHTML = "正确答案：" + texToHTML(w.correct);
+    ansLine.appendChild(bad);
+    ansLine.appendChild(good);
+    item.appendChild(ansLine);
+
+    const ex = document.createElement("div");
+    ex.className = "review-explain";
+    renderExplain(ex, w.explain);
+    item.appendChild(ex);
+    listEl.appendChild(item);
+  });
+}
+$("#btnToggleReview").addEventListener("click", ()=>{
+  const listEl = $("#rReviewList");
+  const open = listEl.style.display !== "none";
+  listEl.style.display = open ? "none" : "block";
+  $("#btnToggleReview").innerHTML = open
+    ? "📖 查看错题回顾（<span id=\"rWrongCount\">" + G.wrongList.length + "</span> 题）"
+    : "📖 收起错题回顾";
+});
+
+/* =====================================================
+   ===== 排行榜 =========================================
+   ===================================================== */
+let rankFilter = "all";
+
+function saveRank(g){
+  try{
+    const list = loadRank();
+    list.push({
+      id: uid(),
+      name: g.name,
+      score: g.score,
+      correct: g.correct,
+      total: g.qs.length,
+      time: g.used,
+      level: LEVEL_NAME[g.level],
+      topic: g.topic,
+      date: new Date().toLocaleDateString("zh-CN", {month:"numeric", day:"numeric"}),
+      ts: Date.now()
+    });
+    saveRankList(list);
+  }catch(e){ console.warn("排行榜保存失败，已跳过。", e); }
+}
+
+function renderRanking(){
+  setCloudUI();
+
+  const all = loadRank();
+  const list = rankFilter === "all" ? all : all.filter(r => r.topic === rankFilter);
+  const empty = $("#rankEmpty"), lw = $("#rankList"), bw = $("#rankBars");
+
+  $$("#rankFilters .rank-filter").forEach(b=>{
+    b.classList.toggle("sel", b.dataset.filter === rankFilter);
+  });
+
+  if(!list.length){
+    empty.style.display = "block";
+    empty.textContent = rankFilter === "all"
+      ? "还没有比赛记录，快去开始第一场比赛吧。"
+      : "该主题下暂无记录，换个主题或先去赛一场。";
+    lw.innerHTML = ""; bw.innerHTML = "";
+    return;
+  }
+  empty.style.display = "none";
+  lw.innerHTML = list.map((r,i)=>{
+    const top = i < 3 ? " top" : "";
+    const noCls = i===0 ? "r1" : (i===1 ? "r2" : (i===2 ? "r3" : ""));
+    return '<div class="rank-row'+top+'">'+
+      '<div class="rank-no '+noCls+'">'+(i+1)+'</div>'+
+      '<div class="rank-info"><div class="rank-name">'+esc(r.name)+'</div>'+
+      '<div class="rank-meta">'+
+        '<span class="rank-topic topic-'+(r.topic||"mixed")+'">'+(TOPIC_NAME[r.topic]||"混合")+'</span>'+
+        (r.level || "混合")+' · 答对 '+r.correct+'/'+r.total+' · 用时 '+r.time+'s · '+(r.date||"")+
+      '</div></div>'+
+      '<div class="rank-score"><div class="s">'+r.score+'</div><div class="d">分</div></div></div>';
+  }).join("");
+  const max = Math.max.apply(null, list.map(r=>r.score).concat([1]));
+  bw.innerHTML = '<div style="margin-top:6px;font-size:13px;color:var(--faint);margin-bottom:8px">得分对比（前 10）</div>'+
+    list.slice(0,10).map(r=>{
+      const w = Math.max(3, Math.round(r.score/max*100));
+      return '<div class="rbar"><span class="nm">'+esc(r.name)+'</span>'+
+        '<div class="track"><div class="fill" style="width:'+w+'%"></div></div>'+
+        '<span class="vl">'+r.score+'</span></div>';
+    }).join("");
+}
+$$("#rankFilters .rank-filter").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    rankFilter = b.dataset.filter;
+    renderRanking();
+  });
+});
+$("#btnClearRank").addEventListener("click", async ()=>{
+  const msg = Cloud.room
+    ? "确定清空排行榜？\n\n注意：当前处于联机模式，这会同时清空云端的共享排行榜（所有设备可见）。"
+    : "确定清空全部排行榜记录？";
+  if(!confirm(msg)) return;
+  saveRankList([]);
+  if(Cloud.room){
+    try{
+      await Cloud.push([]);
+      toast("云端排行榜已清空");
+    }catch(e){
+      alert("云端清空失败：" + (e.message || "网络异常") + "\n本机记录已清空。");
+    }
+  }
+  renderRanking();
+});
+$("#btnReplay").addEventListener("click", ()=>{ startGame(); });
+$("#btnNextPlayer").addEventListener("click", ()=>{ location.hash = "setup"; });
+
+/* =====================================================
+   ===== 公式表 =========================================
+   ===================================================== */
+const FORMULAS = {
+  derivBasic: [
+    ["(C)'", "0", "常数"],
+    ["(x^{n})'", "nx^{n-1}", "幂函数"],
+    ["(a^{x})'", "a^{x}\\ln a", "指数（a>0）"],
+    ["(e^{x})'", "e^{x}", "自然指数"],
+    ["(\\ln x)'", "\\frac{1}{x}", "自然对数"],
+    ["(\\log_{a}x)'", "\\frac{1}{x\\ln a}", "一般对数"],
+    ["(\\sin x)'", "\\cos x", "正弦"],
+    ["(\\cos x)'", "-\\sin x", "余弦"],
+    ["(\\tan x)'", "\\sec^{2}x", "正切"],
+    ["(\\cot x)'", "-\\csc^{2}x", "余切"],
+    ["(\\sec x)'", "\\sec x\\tan x", "正割"],
+    ["(\\csc x)'", "-\\csc x\\cot x", "余割"],
+    ["(\\arcsin x)'", "\\frac{1}{\\sqrt{1-x^{2}}}", "反正弦"],
+    ["(\\arccos x)'", "-\\frac{1}{\\sqrt{1-x^{2}}}", "反余弦"],
+    ["(\\arctan x)'", "\\frac{1}{1+x^{2}}", "反正切"]
+  ],
+  derivRules: [
+    ["(u\\pm v)'", "u'\\pm v'", "线性"],
+    ["(Cu)'", "Cu'", "常数倍"],
+    ["(uv)'", "u'v+uv'", "积法则"],
+    ["\\left(\\frac{u}{v}\\right)'", "\\frac{u'v-uv'}{v^{2}}", "商法则"],
+    ["[f(g(x))]'", "f'(g(x))\\cdot g'(x)", "链式法则"]
+  ],
+  integBasic: [
+    ["\\int k\\,dx", "kx+C", "常数"],
+    ["\\int x^{n}\\,dx", "\\frac{x^{n+1}}{n+1}+C\\;(n\\neq -1)", "幂函数"],
+    ["\\int \\frac{1}{x}\\,dx", "\\ln|x|+C", "x 分之一"],
+    ["\\int e^{x}\\,dx", "e^{x}+C", "自然指数"],
+    ["\\int a^{x}\\,dx", "\\frac{a^{x}}{\\ln a}+C", "一般指数"],
+    ["\\int \\sin x\\,dx", "-\\cos x+C", "正弦"],
+    ["\\int \\cos x\\,dx", "\\sin x+C", "余弦"],
+    ["\\int \\sec^{2}x\\,dx", "\\tan x+C", "正切型"],
+    ["\\int \\csc^{2}x\\,dx", "-\\cot x+C", "余切型"],
+    ["\\int \\sec x\\tan x\\,dx", "\\sec x+C", "正割"],
+    ["\\int \\csc x\\cot x\\,dx", "-\\csc x+C", "余割"],
+    ["\\int \\frac{1}{1+x^{2}}\\,dx", "\\arctan x+C", "反正切"],
+    ["\\int \\frac{1}{\\sqrt{1-x^{2}}}\\,dx", "\\arcsin x+C", "反正弦"],
+    ["\\int \\frac{1}{x^{2}+a^{2}}\\,dx", "\\frac{1}{a}\\arctan\\frac{x}{a}+C", "a≠0"],
+    ["\\int \\frac{1}{\\sqrt{a^{2}-x^{2}}}\\,dx", "\\arcsin\\frac{x}{a}+C", "a>0"]
+  ],
+  integRules: [
+    ["\\int [f\\pm g]\\,dx", "\\int f\\,dx\\pm\\int g\\,dx", "线性"],
+    ["\\int k\\,f\\,dx", "k\\int f\\,dx", "常数倍"],
+    ["\\int f(\\varphi(x))\\varphi'(x)\\,dx", "\\int f(u)\\,du", "凑微分换元"],
+    ["\\int u\\,dv", "uv-\\int v\\,du", "分部积分"],
+    ["\\int \\ln x\\,dx", "x\\ln x-x+C", "分部示例"],
+    ["\\int x e^{x}\\,dx", "(x-1)e^{x}+C", "分部示例"],
+    ["\\int e^{x}\\sin x\\,dx", "\\frac{e^{x}(\\sin x-\\cos x)}{2}+C", "循环分部"]
+  ]
+};
+function renderFormula(){
+  if($("#fg-derivBasic").childNodes.length) return;
+  Object.keys(FORMULAS).forEach(key=>{
+    const wrap = $("#fg-" + key);
+    if(!wrap) return;
+    wrap.innerHTML = "";
+    FORMULAS[key].forEach(f=>{
+      const cell = document.createElement("div");
+      cell.className = "fcell";
+      const l = document.createElement("span"); l.className = "lhs"; l.innerHTML = texToHTML(f[0]);
+      const a = document.createElement("span"); a.className = "arr"; a.textContent = "=";
+      const r = document.createElement("span"); r.className = "rhs"; r.innerHTML = texToHTML(f[1]);
+      cell.appendChild(l); cell.appendChild(a); cell.appendChild(r);
+      cell.title = f[2];
+      wrap.appendChild(cell);
+    });
+  });
+}
+
+/* =====================================================
+   ===== 首页积分可视化动画 ============================
+   ===================================================== */
+(function viz(){
+  const canvas = $("#viz");
+  if(!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext("2d");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W = 0, H = 0, DPR = 1;
+  const f = Math.sin;
+  const F = x => 1 - Math.cos(x);
+  const DOM = [-6, 6];
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const r = canvas.getBoundingClientRect();
+    W = r.width; H = r.height;
+    if(W === 0 || H === 0) return;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function plotY(v, i){
+    const x = W * 0.5 + v * (W * 0.95 / (DOM[1] - DOM[0]));
+    if(i === 0) return { x: x, y: H * 0.26 - f(v) * (H * 0.16) };
+    return { x: x, y: H * 0.80 - F(v) * (H * 0.13) };
+  }
+
+  let lastX0 = -999;
+  function draw(x0){
+    if(W === 0 || H === 0) return;
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 1;
+    for(let v = Math.ceil(DOM[0]); v <= DOM[1]; v++){
+      const p = plotY(v, 0);
+      ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, H); ctx.stroke();
+    }
+    const zx = plotY(0, 0);
+    ctx.strokeStyle = "rgba(255,255,255,.14)";
+    ctx.beginPath(); ctx.moveTo(0, zx.y); ctx.lineTo(W, zx.y); ctx.stroke();
+    if(Math.abs(x0) > 0.06){
+      ctx.beginPath();
+      ctx.moveTo(zx.x, zx.y);
+      const N = 48;
+      for(let i = 1; i <= N; i++){
+        const p = plotY(x0 * i / N, 0);
+        ctx.lineTo(p.x, p.y);
+      }
+      ctx.lineTo(plotY(x0, 0).x, zx.y);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(255,180,84,.16)";
+      ctx.fill();
+    }
+    function curve(i, color){
+      ctx.beginPath();
+      for(let px = 0; px <= W; px += 2){
+        const v = DOM[0] + (px / W) * (DOM[1] - DOM[0]);
+        const p = plotY(v, i);
+        if(px === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+    }
+    curve(0, "rgba(255,180,84,.95)");
+    curve(1, "rgba(79,209,197,.9)");
+    const p0 = plotY(x0, 0), p1 = plotY(x0, 1);
+    ctx.strokeStyle = "rgba(255,255,255,.22)";
+    ctx.setLineDash([3, 5]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#ffb454";
+    ctx.beginPath(); ctx.arc(p0.x, p0.y, 5, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = "#0b1220"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#4fd1c5";
+    ctx.beginPath(); ctx.arc(p1.x, p1.y, 4.5, 0, 6.283); ctx.fill();
+    ctx.font = "12px sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.fillText("y = f(x)", 10, 18);
+    ctx.fillText("y = F(x) = ∫₀ˣ f(t)dt", 10, H * 0.50);
+    if(Math.floor(x0 * 10) !== lastX0){
+      lastX0 = Math.floor(x0 * 10);
+      $("#vx").textContent = "x = " + x0.toFixed(1);
+      $("#vslope").textContent = "F(x) = " + F(x0).toFixed(2);
+    }
+  }
+  let t = 0, visible = true;
+  if(window.IntersectionObserver){
+    new IntersectionObserver(e=>{ visible = e[0].isIntersecting; }, {threshold:0}).observe(canvas);
+  }
+  if(reduced) draw(1.2);
+  else {
+    (function frame(){
+      if(visible){ t += 0.012; draw(Math.sin(t * 0.6) * 4.8); }
+      requestAnimationFrame(frame);
+    })();
+  }
+})();
+
+/* =====================================================
+   ===== 键盘快捷键 =====================================
+   ===================================================== */
+document.addEventListener("keydown", e=>{
+  if(!$("#game").classList.contains("active")) return;
+  if(!G) return;
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+  if(tag === "input" || tag === "textarea") return;
+  const k = e.key.toLowerCase();
+  if(!G.locked){
+    let idx = -1;
+    if(k === "a" || k === "1") idx = 0;
+    else if(k === "b" || k === "2") idx = 1;
+    else if(k === "c" || k === "3") idx = 2;
+    else if(k === "d" || k === "4") idx = 3;
+    if(idx >= 0 && idx < G.qs[G.idx].options.length){
+      e.preventDefault();
+      answer(idx);
+    }
+  } else {
+    if(k === "enter" || k === " "){
+      e.preventDefault();
+      if($("#btnNext").style.display !== "none") $("#btnNext").click();
+    }
+  }
+});
+
+/* ===== 初始化 ===== */
+setCloudUI();
+route();
+</script>
+</body>
+</html>
